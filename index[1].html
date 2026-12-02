@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Curbcheck: what's worth recycling depends on where you live. A humanitarian engineering project by Urwah Abbas, LSU.">
+<title>Curbcheck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE product site in the Squarespace manner: monochrome, editorial, huge type, mega-menu nav
+   IDEA a street of curbside bins at night; the tool decides which ones belong
+   PICTURE night street of bins in the home hero; the live checker as a large editorial list
+   COLOUR black nav and heroes, white pages, greys, small verdict dots only
+   TYPE Inter Tight 500 large + Inter, spaced caps for the nav like the reference
+   LAYOUT fixed black bar with three mega menus; each page = black hero band + white content */
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mute:#6f6f6f;--line:#e2e2e2;--soft:#f5f5f3;--go:#1f7a4d;--hold:#b06f08;--stop:#b3321e;--navh:76px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1360px;margin:0 auto;width:100%;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:500;letter-spacing:-.035em;margin:0}
+.btn{display:inline-flex;align-items:center;gap:10px;font:500 16px Inter,sans-serif;padding:16px 26px;background:#000;color:#fff;text-decoration:none;border:0;cursor:pointer;min-height:52px}
+.btn.light{background:#fff;color:#000}
+.btn:hover{opacity:.85}
+:focus-visible{outline:2px solid #000;outline-offset:3px}
+.dark :focus-visible,.top :focus-visible{outline-color:#fff}
+
+/* top bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#000;z-index:60}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:#000;color:#fff}
+.topin{display:flex;align-items:center;gap:24px;height:var(--navh)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:500 19px Inter,sans-serif;letter-spacing:.14em;margin-right:auto}
+.logo svg{width:30px;height:30px}
+.menu{display:flex;gap:6px;position:absolute;left:50%;transform:translateX(-50%)}
+.menu button{font:500 15px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:none;border:0;padding:12px 14px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.menu button svg{width:12px;height:8px;transition:transform .2s}
+.menu button[aria-expanded=true] svg{transform:rotate(180deg)}
+.right{display:flex;align-items:center;gap:22px}
+.right a.txt{font:500 15px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.right .btn{text-transform:uppercase;letter-spacing:.04em;font-size:15px;padding:14px 22px;min-height:48px}
+.burger{display:none;background:none;border:0;color:#fff;width:44px;height:44px;cursor:pointer}
+
+/* mega panel */
+.mega{position:absolute;left:0;right:0;top:calc(var(--navh) + 6px);display:flex;justify-content:center;padding:0 max(4vw,16px)}
+.panel{background:#000;color:#fff;border-radius:10px;width:min(1240px,100%);padding:52px 56px;display:grid;grid-template-columns:minmax(0,2fr) 1px minmax(0,1fr);gap:44px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.cols h4{font:500 14px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8d8d8d;margin:0 0 26px}
+.cols ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.cols a{text-decoration:none;font-size:19px}
+.cols a:hover{text-decoration:underline;text-underline-offset:5px}
+.vr{background:#2a2a2a}
+.cards{display:grid;gap:16px;align-content:start}
+.card{display:block;background:#1a1a1a;border-radius:8px;padding:22px 22px 24px;text-decoration:none}
+.card:hover{background:#222}
+.card b{display:block;font-weight:500;font-size:19px}
+.card span{display:block;color:#9a9a9a;font-size:15px;margin-top:6px}
+.card .demo{margin-top:22px;border-radius:999px;background:#2a2a2a;padding:14px 20px;font:500 20px "Inter Tight",sans-serif;display:flex;align-items:center;gap:12px}
+.card .demo i{width:9px;height:9px;border-radius:50%;background:#58c48b;flex:none}
+
+/* shared page bits */
+/* game: Town Run */
+.tfull{padding:0}
+.tstage{position:relative;width:100%;height:calc(100svh - var(--navh) - env(safe-area-inset-top,0px));min-height:420px;background:#bfe0f2;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.tstage:fullscreen{height:100%}
+.tstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.tstage canvas:active{cursor:grabbing}
+.thud{position:absolute;left:14px;top:14px;width:min(330px,calc(100% - 180px));background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.08);z-index:3}
+.thead{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;min-height:44px;background:none;border:0;cursor:pointer;font:600 16px "Inter Tight",Inter,sans-serif;color:#000;text-align:left}
+.thead span{color:#555;font-weight:500;margin-left:auto;font-variant-numeric:tabular-nums}
+.thead i{font-style:normal;transition:transform .2s}
+.thud.closed .thead i{transform:rotate(-90deg)}
+.thud.closed .tbodyp{display:none}
+.tbodyp{padding:0 16px 14px}
+.thud ol{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:9px}
+.thud li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:14px;line-height:1.3}
+.thud li i{width:16px;height:16px;border:1.5px solid #000;margin-top:1px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+.thud li.done{color:#666;text-decoration:line-through}
+.thud li.done i{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+.thud li small{display:block;color:#555;text-decoration:none;font-size:12px}
+.bag{display:flex;gap:6px;flex-wrap:wrap}
+.bag span{font-size:13px;background:rgba(255,255,255,.75);padding:5px 9px;font-variant-numeric:tabular-nums}
+.thint{font-size:12px;color:#444;margin:10px 0 0;line-height:1.45}
+.tctl{position:absolute;right:14px;top:14px;display:flex;gap:6px;z-index:3}
+.tctl button{width:44px;height:44px;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.1);font-size:20px;cursor:pointer;color:#000}
+.tctl button:hover{background:#fff}
+.tdlg{position:absolute;left:14px;right:14px;bottom:14px;max-width:760px;margin:0 auto;background:#fff;border:2px solid #000;padding:16px 18px;box-shadow:6px 6px 0 #000;z-index:4}
+.tdlg .who{font:600 15px Inter,sans-serif;margin-bottom:4px}
+.tdlg p{margin:0 0 12px;font-size:17px;max-width:62ch}
+.tdlg .opts{display:flex;gap:8px;flex-wrap:wrap}
+.tdlg .opts button{font:500 15px Inter,sans-serif;padding:10px 16px;min-height:44px;background:#000;color:#fff;border:0;cursor:pointer}
+.tdlg .opts button.alt{background:#fff;color:#000;border:1px solid #000}
+.tstage .ov{z-index:5}
+.tpad{position:absolute;left:14px;right:14px;bottom:14px;display:none;justify-content:space-between;align-items:flex-end;z-index:3;pointer-events:none}
+.tpad>*{pointer-events:auto}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.dpad button,.tpad .act{font-size:20px;background:rgba(0,0,0,.55);color:#fff;border:0;cursor:pointer;touch-action:none}
+.dpad [data-d=u]{grid-column:2}.dpad [data-d=l]{grid-column:1;grid-row:2}.dpad [data-d=d]{grid-column:2;grid-row:2}.dpad [data-d=r]{grid-column:3;grid-row:2}
+.tpad .act{width:88px;height:88px;border-radius:50%;font:600 17px Inter,sans-serif}
+@media(hover:none){.tpad{display:flex}.tdlg{bottom:136px}}
+@media(max-width:600px){.thud{width:calc(100% - 28px);top:66px}}
+/* game: Haul It + shared overlay */
+.stage{position:relative;background:#eef0ec;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.86);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,4vw,48px);overflow:auto}
+.ov h2{font-size:clamp(36px,5vw,64px);line-height:1}
+.ov p{color:#d6d6d6;max-width:52ch;margin:12px 0 0;font-size:17px}
+.ov .lg .g{border-color:#58c48b;color:#8fe0b3}.ov .lg .r{border-color:#ff7a62;color:#ffb0a1}
+.ov .rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:560px;margin:10px 0 18px}
+.ov .rg button{font:inherit;background:transparent;color:#fff;border:1px solid #666;padding:10px;min-height:56px;cursor:pointer;text-align:left}
+.ov .rg button b{display:block;font:500 22px "Inter Tight",sans-serif}
+.ov .rg button small{font-size:12px;color:#bbb}
+.ov .rg button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.ov .rg button[aria-pressed=true] small{color:#555}
+.ov .big{font:500 clamp(60px,10vw,120px)/1 "Inter Tight",sans-serif;letter-spacing:-.04em}
+.ov .btn{background:#fff;color:#000;align-self:flex-start}
+.hstage{height:calc(100svh - var(--navh) - env(safe-area-inset-top,0px));min-height:420px}
+.stage:fullscreen{height:100%}
+.stage .ov{z-index:5}
+.hhud{position:absolute;left:14px;top:14px;display:flex;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.08);z-index:3;padding:8px 6px}
+.hhud div{padding:0 12px;border-left:1px solid rgba(0,0,0,.1)}
+.hhud div:first-child{border-left:0}
+.hhud span{display:block;font-size:12px;color:#555}
+.hhud b{font:500 24px/1.1 "Inter Tight",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ov .rgl{margin-top:22px;font-weight:600;font-size:15px}
+.ov .rgl small{font-weight:400;color:#bbb;margin-left:8px}
+.ov .lg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.ov .lg span{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid #555;border-radius:12px;padding:4px 12px 4px 4px;background:rgba(255,255,255,.06)}
+.ov .lg img{width:36px;height:36px;background:#eef0ec;border-radius:8px}
+.ov .lg b{font-weight:600}
+.ov .gnote{font-size:14px;color:#bbb;margin:6px 0 22px}
+@media(max-width:700px){.ov .rg{grid-template-columns:repeat(2,minmax(0,1fr))}.ov p{font-size:15px}.hhud b{font-size:19px}.hhud div{padding:0 8px}.ov .lg img{width:28px;height:28px}}
+/* explained simply */
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:center;padding-block:48px;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0;padding-top:0}
+.ex .n{font-size:14px;color:var(--mute)}
+.ex h2{font-size:clamp(30px,3.4vw,46px);line-height:1.05;margin:10px 0 18px}
+.ex p,.ex li{font-size:18px;max-width:50ch}
+.ex p{margin:0 0 14px}
+.ex ul{margin:0 0 14px;padding-left:22px}
+.ex .btn{margin-top:8px}
+.pic{aspect-ratio:3/2;overflow:hidden}
+.pic svg{width:100%;height:100%;display:block}
+.analogy{background:#000;color:#fff;padding:clamp(32px,5vw,72px);margin-block:8px 0}
+.analogy p{font:500 clamp(26px,3.4vw,44px)/1.12 "Inter Tight",sans-serif;letter-spacing:-.025em;max-width:26ch;margin:0}
+.gl{padding-top:72px}
+.gl h2{font-size:clamp(32px,4vw,52px);margin-bottom:24px}
+.gl dl{margin:0;border-top:1px solid #000}
+.gl dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--line)}
+.gl dt{font:500 20px "Inter Tight",sans-serif;letter-spacing:-.02em}
+.gl dd{margin:0;color:#333}
+.howto{background:var(--soft);padding:18px 20px;font-size:15px;margin-bottom:24px}
+.howto b{font-weight:600}
+/* page heroes + section headers */
+.phero{background:#000;color:#fff;padding-block:clamp(64px,9vw,128px) clamp(48px,6vw,88px)}
+.phero .k{font:500 14px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8d8d8d;margin-bottom:22px}
+.phero h1{font-size:clamp(46px,7.5vw,108px);line-height:.95;max-width:13ch}
+.phero p{font-size:clamp(17px,1.5vw,20px);color:#c9c9c9;max-width:52ch;margin:26px 0 0}
+.sec{padding-block:clamp(56px,7vw,112px)}
+.shead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:44px}
+.shead h2{font-size:clamp(36px,4.6vw,64px);line-height:1;max-width:16ch}
+.shead p{color:var(--mute);margin:0;max-width:46ch}
+.next{border-top:1px solid var(--line);padding-block:40px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.next a{text-decoration:none;font:500 clamp(24px,3vw,40px) "Inter Tight",sans-serif;letter-spacing:-.03em}
+.next a:hover{text-decoration:underline;text-underline-offset:8px}
+.next span{color:var(--mute);font-size:14px}
+
+/* home hero */
+.hero{position:relative;background:#0b0b0b;color:#fff;min-height:min(calc(100svh - var(--navh)),820px);display:flex;flex-direction:column;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .copy{position:relative;margin-top:auto;padding-bottom:clamp(40px,7vw,96px)}
+.hero h1{font-size:clamp(48px,8vw,116px);line-height:.95;max-width:11ch}
+.hero p{font-size:clamp(17px,1.5vw,20px);max-width:44ch;margin:24px 0 32px;color:#cfcfcf}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.stat b{display:block;font:500 clamp(44px,5vw,76px)/1 "Inter Tight",sans-serif;letter-spacing:-.04em}
+.stat span{display:block;margin-top:12px;font-size:15px;color:var(--mute);max-width:24ch}
+.src{font-size:13px;color:var(--mute);margin-top:28px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tile{display:block;text-decoration:none;background:var(--soft);padding:30px;min-height:260px;position:relative}
+.tile:hover{background:#ececea}
+.tile h3{font-size:30px;line-height:1.05}
+.tile p{color:var(--mute);margin:12px 0 0;font-size:16px}
+.tile em{position:absolute;left:30px;bottom:26px;font-style:normal;font-weight:500}
+
+/* checker */
+.ctrls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:40px;padding:28px 0;border-top:1px solid #000;border-bottom:1px solid var(--line)}
+.cl{font-size:13px;color:var(--mute);margin-bottom:10px}
+.compass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:440px}
+.compass button{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;background:transparent;border:1px solid #c9c9c9;color:#000;padding:12px 14px;min-height:64px;cursor:pointer}
+.compass button:hover{border-color:#000}
+.compass button b{font:500 26px/1 "Inter Tight",sans-serif;letter-spacing:-.03em;width:44px;flex:none}
+.compass button span{font-size:15px;font-weight:500;line-height:1.25}
+.compass button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.compass button[aria-pressed=true]{background:#000;color:#fff;border-color:#000}
+.compass button[aria-pressed=true] small{color:#bdbdbd}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.modes button{font:400 15px Inter,sans-serif;padding:10px 16px;min-height:44px;background:transparent;border:1px solid #c9c9c9;color:#000;cursor:pointer;border-radius:999px}
+.modes button:hover{border-color:#000}
+.modes button[aria-pressed=true]{background:#000;color:#fff;border-color:#000}
+.mnote{font-size:14px;color:var(--mute);margin-top:10px}
+.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;padding:24px 0 8px}
+.sl{display:flex;justify-content:space-between;font-size:15px}
+.sl output{font-variant-numeric:tabular-nums;font-weight:500}
+input[type=range]{width:100%;accent-color:#000;height:30px}
+details.d{margin-top:18px;font-size:15px}
+details.d summary{cursor:pointer;font-weight:500}
+.dist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:14px}
+.dist label{font-size:13px;color:var(--mute);display:block}
+.dist input{font:16px Inter,sans-serif;width:100%;padding:8px 0;border:0;border-bottom:1px solid #000;background:transparent}
+.answer{padding:48px 0 28px}
+.answer h3{font-size:clamp(32px,4vw,54px);line-height:1.02;max-width:20ch}
+.answer p{color:var(--mute);margin:16px 0 0;max-width:60ch}
+.rows{border-top:1px solid #000}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 120px 150px;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.row .m{font:500 clamp(22px,2.2vw,30px) "Inter Tight",sans-serif;letter-spacing:-.025em}
+.row .m small{display:block;font:400 14px Inter,sans-serif;letter-spacing:0;color:var(--mute);margin-top:2px}
+.meter{height:3px;background:#d8d8d8;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:#000;transition:width .4s}
+.meter i.neg{background:var(--stop)}
+.mv{font-size:14px;color:var(--mute);margin-top:8px;font-variant-numeric:tabular-nums}
+.cost{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:18px}
+.cost small{display:block;font-size:13px;color:var(--mute)}
+.call{justify-self:end;display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:500;white-space:nowrap}
+.call::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.fine{font-size:13px;color:var(--mute);margin-top:20px;max-width:80ch}
+.tbl{overflow-x:auto;border-top:1px solid #000}
+.tbl table{border-collapse:collapse;width:100%;min-width:680px}
+.tbl th,.tbl td{text-align:left;padding:20px 12px 20px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+.tbl thead th{font-weight:400;color:var(--mute);font-size:13px}
+.tbl tbody th{font:500 22px "Inter Tight",sans-serif;letter-spacing:-.02em}
+.tbl tbody th small{display:block;font:400 13px Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.tbl.num td:not(:first-child),.tbl.num th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+
+/* prose blocks */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px;padding-block:36px;border-top:1px solid var(--line)}
+.split h3{font-size:clamp(24px,2.4vw,32px);line-height:1.1}
+.split p{margin:0 0 12px;max-width:62ch}
+.split p.m{color:var(--mute)}
+.srcs{margin:0;padding-left:20px;display:grid;gap:14px;max-width:70ch}
+.srcs a{text-underline-offset:3px}
+.lit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lit article{background:var(--soft);padding:30px}
+.lit .y{font-size:14px;color:var(--mute)}
+.lit h3{font-size:26px;line-height:1.1;margin:10px 0 12px}
+.lit p{margin:0 0 16px}
+.lit a{font-weight:500;text-underline-offset:4px}
+.quad{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) 36px;gap:12px}
+.q{background:var(--soft);padding:26px;min-height:220px}
+.q.hot{background:#000;color:#fff}
+.q h4{font:500 14px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8d8d8d;margin:0 0 14px}
+.q ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font:500 22px "Inter Tight",sans-serif;letter-spacing:-.02em}
+.ax{display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mute)}
+.ax.v{writing-mode:vertical-rl;transform:rotate(180deg);grid-row:1/3}
+.ax.h{grid-column:2/4}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.step{border-top:1px solid #000;padding-top:22px}
+.step .k{font:500 64px/1 "Inter Tight",sans-serif;letter-spacing:-.04em}
+.step h3{font-size:26px;margin:28px 0 10px}
+.step p{color:var(--mute);margin:0}
+.step svg{display:block;width:100%;height:140px;margin-top:20px}
+
+/* footer */
+footer{background:#000;color:#9a9a9a;font-size:14px;padding-block:56px calc(40px + env(safe-area-inset-bottom,0px))}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px}
+footer h4{font:500 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6d6d6d;margin:0 0 16px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+footer a{color:#e5e5e5;text-decoration:none}footer a:hover{text-decoration:underline}
+footer .fb{font:500 17px Inter,sans-serif;letter-spacing:.14em;color:#fff}
+footer .fine2{border-top:1px solid #222;margin-top:44px;padding-top:22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* responsive */
+@media(max-width:1080px){.menu,.right a.txt{display:none}.burger{display:block}.mega{top:var(--navh);padding:0}.panel{border-radius:0;grid-template-columns:minmax(0,1fr);padding:28px max(4vw,16px) 36px;max-height:calc(100svh - var(--navh));overflow:auto}.vr{display:none}.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:36px}.ex .pic{order:-1}.gl dl div{grid-template-columns:minmax(0,1fr);gap:4px}.stats,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.shead,.ctrls,.split{grid-template-columns:minmax(0,1fr);gap:16px}.steps,.lit{grid-template-columns:minmax(0,1fr)}.dist{grid-template-columns:repeat(3,minmax(0,1fr))}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){:root{--navh:64px}.compass button{gap:10px;padding:10px}.compass button b{width:34px;font-size:22px}.right .btn{display:none}.cols{grid-template-columns:minmax(0,1fr);gap:24px}.cols h4{margin-bottom:12px}.tiles{grid-template-columns:minmax(0,1fr)}.sliders{grid-template-columns:minmax(0,1fr);gap:8px}.row{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}.row .bar{grid-column:1/-1;grid-row:2}.row .cost{grid-row:3;grid-column:1;text-align:left}.row .call{grid-row:1;grid-column:2}.quad{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.q{padding:16px;min-height:170px}.q ul{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.meter i,.menu button svg{transition:none}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="wrap topin">
+    <a class="logo" href="#home" aria-label="Curbcheck home"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 8l10-5 10 5M5 15l10-5 10 5M5 22l10-5 10 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>CURBCHECK</a>
+    <nav class="menu" aria-label="Main">
+      <button type="button" data-m="product" aria-expanded="false">Product <svg viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" stroke="#fff" stroke-width="1.8" fill="none"/></svg></button>
+      <button type="button" data-m="research" aria-expanded="false">Research <svg viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" stroke="#fff" stroke-width="1.8" fill="none"/></svg></button>
+      <button type="button" data-m="project" aria-expanded="false">Project <svg viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" stroke="#fff" stroke-width="1.8" fill="none"/></svg></button>
+    </nav>
+    <div class="right">
+      <a class="txt" href="#about">About</a>
+      <a class="btn light" href="#checker">Try it</a>
+      <button class="burger" type="button" id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 7h18M3 12h18M3 17h18" stroke="#fff" stroke-width="2"/></svg></button>
+    </div>
+  </div>
+  <div class="mega" id="mega" hidden>
+    <div class="panel">
+      <div class="cols">
+        <div><h4>Product</h4><ul><li><a href="#checker">Region Checker</a></li><li><a href="#compare">Compare Regions</a></li><li><a href="#game">Play Haul It</a></li><li><a href="#town">Play Town Run 3D</a></li><li><a href="#method">How It Works</a></li></ul></div>
+        <div><h4>Research</h4><ul><li><a href="#explain">Explained Simply</a></li><li><a href="#problem">The Problem</a></li><li><a href="#literature">Literature</a></li><li><a href="#stakeholders">Stakeholders</a></li></ul></div>
+        <div><h4>Project</h4><ul><li><a href="#solution">The Solution</a></li><li><a href="#pilot">Louisiana Pilot</a></li><li><a href="#about">About</a></li></ul></div>
+      </div>
+      <div class="vr"></div>
+      <div class="cards">
+        <a class="card" href="#checker"><b>Check a region</b><span>See what's worth collecting where you live</span><div class="demo"><i></i>Southeast</div></a>
+        <a class="card" href="#explain"><b>Explained simply</b><span>What this project is, in plain English</span></a><a class="card" href="#town"><b>Play Town Run 3D</b><span>Walk around town and get recycling going</span></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<div class="page" data-page="home">
+  <section class="hero dark">
+    <svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="copy wrap">
+      <h1>Recycle what makes sense where you live.</h1>
+      <p>Curbcheck runs a quick life cycle check on every material, region by region, so cities only collect what actually gets recycled.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn light" href="#explain">What I'm doing →</a><a class="btn" href="#checker" style="border:1px solid #fff">Try the checker</a></div>
+    </div>
+  </section>
+  <section class="sec wrap">
+    <div class="stats">
+      <div class="stat"><b>21%</b><span>of U.S. residential recyclables actually get recycled</span></div>
+      <div class="stat"><b>73%</b><span>of households have access to recycling</span></div>
+      <div class="stat"><b>43%</b><span>of households actually take part</span></div>
+      <div class="stat"><b>&lt;10%</b><span>recycling rate in Louisiana, near the bottom nationally</span></div>
+    </div>
+    <p class="src">Source: The Recycling Partnership, State of Recycling (2024).</p>
+  </section>
+  <section class="sec wrap" style="padding-top:0">
+    <div class="shead"><h2>One program doesn't fit every place.</h2><p>What works in the Northeast can fall apart in the Southwest or the Southeast. Curbcheck starts with the question most programs skip: is this material worth collecting here at all?</p></div>
+    <div class="tiles">
+      <a class="tile" href="#checker"><h3>Region Checker</h3><p>Pick a region and a collection method. Get a call on every material.</p><em>Open →</em></a>
+      <a class="tile" href="#explain"><h3>Explained Simply</h3><p>What this project is, in plain English, in about two minutes.</p><em>Start here →</em></a>
+      <a class="tile" href="#game"><h3>Play Haul It</h3><p>Drive the recycling truck. Catch what pays, dodge the trash. Glass is the tricky one.</p><em>Play →</em></a>
+    </div>
+  </section>
+</div>
+
+
+<!-- EXPLAIN -->
+<div class="page" data-page="explain" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Start here</div><h1>What I'm doing, in plain English.</h1><p>Short version: I'm building a simple check that tells a city which things are actually worth recycling where it is, and which ones just waste gas and money.</p></div></section>
+  <section class="sec wrap">
+    <div class="ex"><div><div class="n">1. The problem</div><h2>The blue bin isn't magic.</h2><p>You toss something in the recycling bin and assume it gets recycled. Usually it doesn't.</p><p>Only about <b>21%</b> of what U.S. homes put out for recycling actually gets recycled. The rest ends up in a landfill anyway.</p></div><div class="pic"><svg viewBox="0 0 480 320" aria-hidden="true"><rect width="480" height="320" fill="#f1f1ee"/><path d="M0 262H480" stroke="#000" stroke-width="2"/><g><rect x="62" y="132" width="92" height="12" rx="3" fill="#1f1f1f"/><path d="M66 146h84l-8 114H74z" fill="#2c2c2c"/><path d="M86 204a22 22 0 1 1 8 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M82 212l12 10 6-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M170 190 C230 120 290 120 320 170" fill="none" stroke="#000" stroke-width="2.5" stroke-dasharray="7 7"/><path d="M312 158l10 14-17 2" fill="none" stroke="#000" stroke-width="2.5"/><path d="M250 262 C290 180 420 170 470 262z" fill="#bdb8ad"/><g fill="#8f8a80"><rect x="318" y="226" width="26" height="12" rx="3" transform="rotate(-18 331 232)"/><rect x="372" y="214" width="14" height="30" rx="4"/><rect x="408" y="232" width="30" height="10" rx="3" transform="rotate(12 423 237)"/><circle cx="350" cy="250" r="7"/></g><text x="108" y="118" text-anchor="middle" font-size="18" font-family="Inter,sans-serif">Blue bin</text><text x="370" y="160" text-anchor="middle" font-size="18" font-family="Inter,sans-serif">Landfill</text><text x="246" y="112" text-anchor="middle" font-size="30" font-weight="600" font-family="Inter Tight,sans-serif">79%</text></svg></div></div>
+    <div class="ex"><div><div class="n">2. Why</div><h2>Recycling is a business, and distance matters.</h2><p>Somebody has to truck your recycling to a plant, clean it, and sell it to a company that makes new stuff out of it.</p><p>Portland, Oregon has a glass bottle plant in town. From Baton Rouge, the nearest one is about 480 miles away, in Atlanta. Hauling heavy, cheap material that far can burn more fuel than recycling saves.</p></div><div class="pic"><svg viewBox="0 0 480 320" aria-hidden="true"><rect width="480" height="320" fill="#f1f1ee"/><g font-family="Inter,sans-serif" font-size="16"><text x="28" y="40" fill="#555">Close to a plant</text><path d="M40 110h96" stroke="#000" stroke-width="3"/><rect x="28" y="70" width="34" height="30" fill="#2c2c2c"/><path d="M24 72l21-18 21 18z" fill="#2c2c2c"/><rect x="136" y="64" width="64" height="46" fill="#000"/><rect x="176" y="40" width="12" height="26" fill="#000"/><text x="80" y="134" text-anchor="middle">50 mi</text><text x="28" y="190" fill="#555">Far from a plant</text><path d="M40 260h360" stroke="#000" stroke-width="3" stroke-dasharray="2 0"/><rect x="28" y="220" width="34" height="30" fill="#2c2c2c"/><path d="M24 222l21-18 21 18z" fill="#2c2c2c"/><rect x="400" y="214" width="64" height="46" fill="#000"/><rect x="440" y="190" width="12" height="26" fill="#000"/><g transform="translate(190 222)"><rect width="70" height="30" rx="3" fill="#2c2c2c"/><rect x="70" y="8" width="24" height="22" rx="3" fill="#2c2c2c"/><circle cx="16" cy="34" r="7"/><circle cx="76" cy="34" r="7"/><path d="M-10 12h-30M-6 22h-22" stroke="#999" stroke-width="3" stroke-linecap="round"/></g><text x="230" y="290" text-anchor="middle">400 mi of diesel</text></g></svg></div></div>
+    <div class="analogy"><p>It's like driving across town to save 50 cents on gas. If the drive costs more than you save, it wasn't worth it. Some recycling works the same way.</p></div>
+    <div class="ex"><div><div class="n">3. The best example</div><h2>Aluminum vs. glass.</h2><p>An aluminum can is light and worth about <b>$1,930 a ton</b>. It's worth shipping almost anywhere.</p><p>Glass is heavy and sells for about <b>$10 to $58 a ton</b>. Near a glass plant, it's worth it. Far from one, often not.</p></div><div class="pic"><svg viewBox="0 0 480 320" aria-hidden="true"><rect width="480" height="320" fill="#f1f1ee"/><path d="M0 252H480" stroke="#000" stroke-width="2"/><g><rect x="94" y="130" width="64" height="122" rx="10" fill="#bfc3c7"/><rect x="94" y="130" width="64" height="16" rx="6" fill="#9aa0a6"/><rect x="104" y="160" width="10" height="70" rx="5" fill="#fff" opacity=".55"/></g><g><path d="M318 76h28v40c26 10 34 28 34 50v80c0 4-3 6-7 6h-82c-4 0-7-2-7-6v-80c0-22 8-40 34-50z" fill="#4f7a5c"/><rect x="316" y="66" width="32" height="14" rx="3" fill="#2e4a37"/><rect x="300" y="156" width="10" height="80" rx="5" fill="#fff" opacity=".35"/></g><g font-family="Inter Tight,sans-serif"><rect x="64" y="40" width="130" height="58" fill="var(--go)"/><text x="129" y="68" text-anchor="middle" font-size="24" font-weight="600" fill="#fff">$1,930</text><text x="129" y="88" text-anchor="middle" font-size="14" fill="#fff">per ton</text><rect x="268" y="270" width="130" height="40" fill="#000"/><text x="333" y="296" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">$10–58 / ton</text></g><text x="126" y="282" text-anchor="middle" font-size="16" font-family="Inter,sans-serif">Light, valuable</text><text x="333" y="40" text-anchor="middle" font-size="16" font-family="Inter,sans-serif">Heavy, cheap</text></svg></div></div>
+    <div class="ex"><div><div class="n">4. What I'm building</div><h2>A checker that asks, "Is it worth it here?"</h2><p>You pick a part of the country and how people get their recycling to the plant. For each material, it does two quick checks:</p><ul><li>Does recycling it cause less pollution than throwing it away?</li><li>Does it cost a reasonable amount?</li></ul><p>Then it gives a plain answer: <b>recycle it</b>, <b>needs money</b>, <b>find a closer buyer</b>, or <b>skip it for now</b>.</p><a class="btn" href="#checker">Try the checker →</a></div><div class="pic"><svg viewBox="0 0 480 320" aria-hidden="true"><rect width="480" height="320" fill="#f1f1ee"/><rect x="70" y="34" width="340" height="226" rx="10" fill="#000"/><rect x="82" y="46" width="316" height="202" fill="#fff"/><path d="M50 260h380l-20 22H70z" fill="#2c2c2c"/><g font-family="Inter,sans-serif" font-size="15"><text x="100" y="80" font-weight="600">Southeast</text><text x="100" y="112">Aluminum</text><circle cx="282" cy="107" r="6" fill="var(--go)"/><text x="296" y="112" fill="var(--go)">Recycle</text><path d="M100 121H380" stroke="#e6e6e6"/><text x="100" y="142">Cardboard</text><circle cx="282" cy="137" r="6" fill="var(--go)"/><text x="296" y="142" fill="var(--go)">Recycle</text><path d="M100 151H380" stroke="#e6e6e6"/><text x="100" y="172">Paper</text><circle cx="282" cy="167" r="6" fill="#b06f08"/><text x="296" y="172" fill="#b06f08">Needs $</text><path d="M100 181H380" stroke="#e6e6e6"/><text x="100" y="202">Plastic</text><circle cx="282" cy="197" r="6" fill="#b06f08"/><text x="296" y="202" fill="#b06f08">Needs $</text><path d="M100 211H380" stroke="#e6e6e6"/><text x="100" y="232">Glass</text><circle cx="282" cy="227" r="6" fill="#b06f08"/><text x="296" y="232" fill="#b06f08">Find buyer</text><path d="M100 241H380" stroke="#e6e6e6"/></g></svg></div></div>
+    <div class="ex"><div><div class="n">5. What happens after</div><h2>Collect what passes. Make it easy. Show people.</h2><p>The checker is step one. Then the city only collects the stuff that passed, puts drop-off bins where people already go, like grocery stores, and shows people what their recycling turned into.</p><p>Like a park bench made from the town's own plastic bottles, with a sign that says so.</p></div><div class="pic"><svg viewBox="0 0 480 320" aria-hidden="true"><rect width="480" height="320" fill="#f1f1ee"/><path d="M0 262H480" stroke="#000" stroke-width="2"/><g fill="#2c2c2c"><rect x="110" y="150" width="260" height="18" rx="3"/><rect x="110" y="174" width="260" height="18" rx="3"/><rect x="110" y="108" width="260" height="14" rx="3"/><rect x="110" y="128" width="260" height="14" rx="3"/><rect x="128" y="192" width="14" height="70"/><rect x="338" y="192" width="14" height="70"/><rect x="128" y="104" width="12" height="50"/><rect x="340" y="104" width="12" height="50"/></g><g><rect x="380" y="206" width="70" height="44" fill="#fff" stroke="#000" stroke-width="2"/><rect x="412" y="250" width="6" height="12" fill="#000"/><text x="415" y="226" text-anchor="middle" font-size="11" font-family="Inter,sans-serif">Made from</text><text x="415" y="241" text-anchor="middle" font-size="11" font-family="Inter,sans-serif">your bottles</text></g><g fill="#7fa58b"><rect x="40" y="226" width="12" height="34" rx="4"/><rect x="58" y="232" width="12" height="28" rx="4"/><rect x="48" y="214" width="8" height="14" rx="2"/></g></svg></div></div>
+    <div class="gl"><h2>Words you'll hear</h2><dl>
+      <div><dt>Life cycle assessment (LCA)</dt><dd>Adding up all the pollution from making something, using it, and getting rid of it.</dd></div>
+      <div><dt>Landfill fee</dt><dd>What the dump charges per ton. When it's cheap, recycling has a harder time competing.</dd></div>
+      <div><dt>Contamination</dt><dd>Trash mixed in with the recycling. Too much and the whole load gets thrown out.</dd></div>
+      <div><dt>Buyer</dt><dd>A company that buys recycled material to make new products.</dd></div>
+      <div><dt>Region</dt><dd>A part of the country: Northwest, Northeast, Southwest or Southeast.</dd></div>
+    </dl></div>
+    <div class="next"><span>Next</span><a href="#checker">Try the checker →</a></div>
+  </section>
+</div>
+
+<!-- CHECKER -->
+<div class="page" data-page="checker" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Product</div><h1>What's worth recycling here?</h1><p>Pick a region and how people drop material off. Each material is checked for CO2 saved against landfill and for what it costs per ton.</p></div></section>
+  <section class="sec wrap">
+    <div class="howto"><b>How to use this:</b> pick a part of the country, then how people get their recycling to the plant. The list below tells you, for each material, whether recycling it there is worth it. Green means yes. Orange means it helps but needs money or a closer buyer. Red means it does more harm than good with that setup.</div>
+    <div class="ctrls">
+      <div><div class="cl">Region (United States only, for now)</div><div class="compass" id="region" role="group" aria-label="Region"></div><div class="mnote" id="regNote"></div></div>
+      <div><div class="cl">How people get it there</div><div class="modes" id="modes"></div><div class="mnote" id="modeNote"></div></div>
+    </div>
+    <div class="sliders">
+      <div><div class="sl"><label for="contam">Trash mixed in (contamination)</label><output id="contamV"></output></div><input type="range" id="contam" min="0" max="50" step="1"></div>
+      <div><div class="sl"><label for="fee">What the landfill charges</label><output id="feeV"></output></div><input type="range" id="fee" min="20" max="120" step="5"></div>
+    </div>
+    <details class="d"><summary>Edit miles to the nearest buyer</summary><div class="dist" id="dists"></div></details>
+    <div class="answer"><h3 id="answer"></h3><p id="answerSub"></p></div>
+    <div class="rows" id="rows"></div>
+    <p class="fine">CO2 numbers come from EPA WARM, prices from November 2026 market reports, landfill fees from EREF, and glass plant distances from research. Other distances and costs are estimates. Cost is per ton after selling the material and skipping the landfill fee; a minus sign means it saves money. <a href="#method">See every source →</a></p>
+    <div class="next"><span>Next</span><a href="#compare">Compare regions →</a></div>
+  </section>
+</div>
+
+<!-- COMPARE -->
+<div class="page" data-page="compare" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Product</div><h1>Same material. Different answer.</h1><p id="cmpNote"></p></div></section>
+  <section class="sec wrap">
+    <div class="tbl"><table><thead id="cmpHead"></thead><tbody id="cmpBody"></tbody></table></div>
+    <p class="fine">Each region uses its own sample distances and tipping fee. Collection method and contamination follow the Region Checker settings.</p>
+    <div class="next"><span>Next</span><a href="#method">How it works →</a></div>
+  </section>
+</div>
+
+<!-- GAME -->
+<div class="page" data-page="game" hidden>
+  <section class="tfull">
+    <div class="stage hstage" id="stage">
+      <canvas id="cv" aria-label="Game: move the truck left and right to catch recyclables"></canvas>
+      <div class="hhud"><div><span>Earned</span><b id="hMoney">$0</b></div><div><span>Time</span><b id="hTime">45</b></div><div><span>Trash</span><b id="hTrash">0</b></div><div><span>Region</span><b id="hReg">SE</b></div></div>
+      <div class="tctl"><button type="button" id="hFs" aria-label="Full screen" title="Full screen">⛶</button></div>
+      <div class="ov" id="ov"></div>
+    </div>
+  </section>
+</div>
+
+<!-- TOWN -->
+<div class="page" data-page="town" hidden>
+  <section class="tfull">
+    <div class="tstage" id="tStage">
+      <canvas id="tCv" aria-label="Town map game: walk around and talk to people"></canvas><canvas id="tGl" aria-label="3D town: walk around and talk to people"></canvas>
+      <div class="thud" id="tHud">
+        <button type="button" class="thead" id="tHead" aria-expanded="true"><b>Tasks</b><span id="tCount">0/5</span><i>▾</i></button>
+        <div class="tbodyp"><ol id="tTasks"></ol><div class="bag" id="tBag"></div><p class="thint">Move: arrows or WASD · Talk: E or Space<br>Rotate: drag, or Q and R · Zoom: scroll</p></div>
+      </div>
+      <div class="tctl"><button type="button" id="tRotL" aria-label="Rotate left" title="Rotate left">⟲</button><button type="button" id="tRotR" aria-label="Rotate right" title="Rotate right">⟳</button><button type="button" id="tFs" aria-label="Full screen" title="Full screen">⛶</button></div>
+      <div class="tdlg" id="tDlg" hidden><div class="who" id="tWho"></div><p id="tSay"></p><div class="opts" id="tOpts"></div></div>
+      <div class="tpad" aria-hidden="true">
+        <div class="dpad"><button type="button" data-d="u">▲</button><button type="button" data-d="l">◀</button><button type="button" data-d="d">▼</button><button type="button" data-d="r">▶</button></div>
+        <button type="button" class="act" id="tAct">Talk</button>
+      </div>
+      <div class="ov" id="tOv"></div>
+    </div>
+  </section>
+</div>
+
+<!-- METHOD -->
+<div class="page" data-page="method" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Product</div><h1>How Curbcheck makes the call.</h1><p>A quick life cycle and cost screen, run before a region decides what to collect.</p></div></section>
+  <section class="sec wrap">
+    <div class="split"><h3>CO2 per ton</h3><div><p>Savings from replacing virgin material, reduced by contamination, minus trucking to the buyer and the emissions of the collection method.</p><p class="m">A special car trip to a drop-off site adds roughly 0.44 t of CO2 per ton of material. That alone is enough to wipe out glass.</p></div></div>
+    <div class="split"><h3>Cost per ton</h3><div><p>Trucking plus processing plus collection, minus what the material sells for, minus the landfill fee you avoid.</p><p class="m">Cheap landfills make the same material harder to pay for.</p></div></div>
+    <div class="split"><h3>The call</h3><div><p><b>Recycle</b> saves CO2 and costs under $40 a ton more than landfill. <b>Needs funding</b> saves CO2 but costs more. <b>Find a buyer</b> means the nearest buyer is past a practical haul. <b>Skip for now</b> means it adds CO2 with this setup.</p></div></div>
+    <div class="split" style="border-bottom:0"><h3>Inputs</h3><div class="tbl num"><table style="min-width:520px"><thead><tr><th>Material</th><th>CO2 saved (t/t)</th><th>Price ($/t)</th><th>Processing ($/t)</th><th>Max haul (mi)</th></tr></thead><tbody id="mtBody"></tbody></table></div></div>
+    <div class="split"><h3>Where the numbers come from</h3><div>
+      <ul class="srcs">
+        <li><b>CO2 saved per ton.</b> EPA's Waste Reduction Model (WARM v16): recycling factor minus landfilling factor. Aluminum cans −9.13 vs +0.02, cardboard −3.14 vs +0.18, mixed paper −3.55 vs +0.07, PET −1.04 vs +0.02, glass −0.28 vs +0.02 t CO2e per ton. <a href="https://www.epa.gov/system/files/documents/2023-12/warm_containers_packaging_and_non-durable_goods_materials_v16_dec.pdf">EPA WARM v16</a></li>
+        <li><b>Material prices.</b> National bale prices, November 2026: aluminum cans 96.56¢/lb (about $1,931/ton), cardboard $93/ton, mixed paper $35–40/ton, PET bottles 2.64¢/lb (about $53/ton). <a href="https://resource-recycling.com/recycling/2026/11/12/pet-bales-stay-low-hdpe-edges-up/">Resource Recycling</a>. Glass uses the middle of a $10–58/ton range.</li>
+        <li><b>Landfill fees.</b> 2023 regional averages: Northeast $84.44, Pacific $62.28, Mountains/Plains $49.86, Southeast $43.18 per ton. The Southwest uses the Mountains/Plains number. <a href="https://waste360.com/landfill/analyzing-municipal-solid-waste-landfill-tipping-fees">EREF via Waste360</a></li>
+        <li><b>Contamination.</b> Curbside recycling averages 15–20% non-recyclables, so the model starts at 18%. <a href="https://www.nationalacademies.org/read/27978/chapter/4">National Academies, citing The Recycling Partnership (2024)</a></li>
+        <li><b>Glass plant distances.</b> Portland has an O-I bottle plant (<a href="https://www.oregon.gov/deq/recycling/Documents/GlassResults.pdf">Oregon DEQ</a>). Massachusetts lost its Milford plant in 2018 (<a href="https://www.wastedive.com/news/bottle-plant-closure-glass-recycling-domino-effect-massachusetts/518203/">Waste Dive</a>), so Boston's nearest are in New Jersey. Phoenix's nearest is O-I in Vernon, near Los Angeles (<a href="https://s206.q4cdn.com/247160171/files/doc_news/2022/08/1/O-I-Glass-Completes-Sale-Leaseback-of-Vernon-CA-Property.pdf">O-I</a>). Baton Rouge's nearest is in Atlanta (<a href="https://leanglass.vercel.app/locations/usa">plant list</a>). Road miles are rounded estimates.</li>
+        <li><b>Still estimates.</b> Distances for the other materials, sorting and baling costs, trucking emissions and cost per ton-mile, the collection-method numbers, and the longest practical haul. A real rollout would swap these for numbers from local haulers, processors and buyers.</li>
+      </ul></div></div>
+    <div class="next"><span>Next</span><a href="#problem">The problem →</a></div>
+  </section>
+</div>
+
+<!-- PROBLEM -->
+<div class="page" data-page="problem" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Research</div><h1>Recycling doesn't work the same everywhere.</h1><p>But we mostly treat it like it does. Programs get set up out of habit or around what the local hauler offers, not on any analysis of what makes sense for that area.</p></div></section>
+  <section class="sec wrap">
+    <div class="stats">
+      <div class="stat"><b>21%</b><span>of U.S. residential recyclables actually get recycled</span></div>
+      <div class="stat"><b>73%</b><span>of households have access</span></div>
+      <div class="stat"><b>43%</b><span>actually take part</span></div>
+      <div class="stat"><b>3–4×</b><span>higher rates in states with strong access and policy</span></div>
+    </div>
+    <p class="src">Source: The Recycling Partnership, State of Recycling (2024).</p>
+    <div style="margin-top:64px">
+      <div class="split"><h3>Distance changes the math</h3><p>Dense cities have short hauls and processors close together. The Southwest and the Southeast have long distances and few buyers. Trucking glass 300 miles can wipe out the savings.</p></div>
+      <div class="split"><h3>The chain breaks in places</h3><p>Recovery depends on what comes in, how clean it is, and whether anyone buys what comes out. If one link breaks, the recycling ends up in a landfill anyway. Often the problem isn't residents. It's that there's no processor or buyer nearby.</p></div>
+      <div class="split"><h3>Outside studies don't transfer</h3><p>A review of 222 waste LCA studies found results depend heavily on local conditions, like waste makeup and the power grid. You can't take a study from Denmark and apply it to Louisiana.</p></div>
+    </div>
+    <div class="next"><span>Next</span><a href="#literature">Literature →</a></div>
+  </section>
+</div>
+
+<!-- LITERATURE -->
+<div class="page" data-page="literature" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Research</div><h1>Five sources, one lesson.</h1><p>The technical side and the human side are the same problem. Whether people drive a special trip changes the emissions numbers.</p></div></section>
+  <section class="sec wrap">
+    <div class="lit">
+      <article><div class="y">The Recycling Partnership, 2024</div><h3>State of Recycling</h3><p>The regional gap is mostly about access, infrastructure and policy, not people not caring.</p><a href="https://recyclingpartnership.org/wp-content/uploads/2024/01/Recycling-Partnership-State-of-Recycling-Report-1.9.23.pdf">Read the report →</a></article>
+      <article><div class="y">Oregon DEQ, 2022</div><h3>Glass collection LCA</h3><p>The end market and people's driving habits can flip the result. A special drop-off trip can make landfill the better option.</p><a href="https://www.oregon.gov/deq/recycling/Documents/GlassResults.pdf">Read the study →</a></article>
+      <article><div class="y">Laurent et al., 2014</div><h3>Review of waste LCA studies</h3><p>Across 222 studies, conclusions disagree because results depend on local conditions. Use LCA for a place, not one rule for everywhere.</p><a href="https://doi.org/10.1016/j.wasman.2013.10.045">Read the paper →</a></article>
+      <article><div class="y">Varotto &amp; Spagnolli, 2017</div><h3>What gets people to recycle</h3><p>Across 36 field studies, making it convenient and seeing neighbors do it beat handing out flyers.</p><a href="https://doi.org/10.1016/j.jenvp.2017.03.011">Read the paper →</a></article>
+      <article><div class="y">U.S. EPA, 2023</div><h3>WARM model</h3><p>The tool most cities reach for runs on national averages by default. Getting local data is on whoever runs it.</p><a href="https://www.epa.gov/system/files/documents/2023-12/warm-users-guide-excel_v16_dec.pdf">Read the guide →</a></article>
+      <article style="background:#000;color:#fff"><div class="y" style="color:#8d8d8d">Takeaway</div><h3>Convenience shows up in the emissions.</h3><p style="color:#c9c9c9">That's why Curbcheck treats the collection method as an input to the LCA, not an afterthought.</p><a href="#checker" style="color:#fff">Try it →</a></article>
+    </div>
+    <div class="next"><span>Next</span><a href="#stakeholders">Stakeholders →</a></div>
+  </section>
+</div>
+
+<!-- STAKEHOLDERS -->
+<div class="page" data-page="stakeholders" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Research</div><h1>Who decides, who cares.</h1><p>Ten groups touch the recycling chain. Two kinds need special attention: the powerful ones who don't think about it, and the ones who care but can't fund it.</p></div></section>
+  <section class="sec wrap">
+    <div class="quad">
+      <div class="ax v">Power →</div>
+      <div class="q"><h4>Keep satisfied</h4><ul><li>State policymakers</li><li>Manufacturers</li><li>Landfill operators</li><li>Haulers</li></ul></div>
+      <div class="q hot"><h4>Manage closely</h4><ul><li>City and parish government</li><li>Processing facilities</li></ul></div>
+      <div class="q"><h4>Monitor</h4><ul><li>Residents not yet recycling</li></ul></div>
+      <div class="q"><h4>Keep informed</h4><ul><li>Community groups</li><li>Residents who recycle</li><li>Schools and students</li></ul></div>
+      <div class="ax h">Interest →</div>
+    </div>
+    <div style="margin-top:56px">
+      <div class="split"><h3>High power, low interest</h3><p>Don't ask them to care about recycling. Show them what's in it for them: jobs and cost numbers for policymakers, cheaper local feedstock for manufacturers, routes that save fuel for haulers.</p></div>
+      <div class="split"><h3>Low power, high interest</h3><p>Give them real jobs. Community groups run drop-off days, schools run the visibility piece, and residents who already recycle become block leaders on their street.</p></div>
+    </div>
+    <div class="next"><span>Next</span><a href="#solution">The solution →</a></div>
+  </section>
+</div>
+
+<!-- SOLUTION -->
+<div class="page" data-page="solution" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Project</div><h1>Not a device. A system.</h1><p>Sorting equipment, trucks and plants already exist. What's missing is matching them to the region, and connecting the technical side to the people side.</p></div></section>
+  <section class="sec wrap">
+    <div class="steps">
+      <div class="step"><div class="k">1</div><h3>Decide with local data</h3><p>A regional LCA and cost check on each material. Only materials with a confirmed buyer make the list.</p><svg viewBox="0 0 300 140" aria-hidden="true"><path d="M10 130H290" stroke="#000"/><rect x="30" y="60" width="38" height="70"/><rect x="90" y="90" width="38" height="40"/><rect x="150" y="40" width="38" height="90"/><rect x="210" y="118" width="38" height="12" fill="#bdbdbd"/></svg></div>
+      <div class="step"><div class="k">2</div><h3>Collect where people go</h3><p>Combined truck routes in cities. Drop-off bins at grocery stores, schools and churches in small towns.</p><svg viewBox="0 0 300 140" aria-hidden="true"><path d="M20 120 C90 120 90 40 160 40 S230 120 280 120" fill="none" stroke="#000" stroke-width="2"/><circle cx="20" cy="120" r="8"/><circle cx="160" cy="40" r="8"/><circle cx="280" cy="120" r="8"/><circle cx="160" cy="40" r="18" fill="none" stroke="#000"/></svg></div>
+      <div class="step"><div class="k">3</div><h3>Make it visible</h3><p>Block leaders, school tracking, and a park bench made from the town's own plastic, with a sign that says so.</p><svg viewBox="0 0 300 140" aria-hidden="true"><rect x="50" y="64" width="200" height="16"/><rect x="50" y="40" width="200" height="10"/><rect x="66" y="80" width="10" height="50"/><rect x="224" y="80" width="10" height="50"/><path d="M10 130H290" stroke="#000"/></svg></div>
+    </div>
+    <div class="next"><span>Next</span><a href="#pilot">Louisiana pilot →</a></div>
+  </section>
+</div>
+
+<!-- PILOT -->
+<div class="page" data-page="pilot" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Project</div><h1>Start in Louisiana.</h1><p>One or two parishes first, tracked for a year, then adapted for other regions instead of copied over.</p></div></section>
+  <section class="sec wrap">
+    <div class="split"><h3>Why here</h3><p>Louisiana is near the bottom nationally, so there's the most room to improve. The facilities and people are already known from earlier glass recycling work in Chalmette.</p></div>
+    <div class="split"><h3>What gets tracked</h3><p>Recycling rate, contamination, cost per ton, and feedback from residents, haulers and processors. Collection numbers get posted publicly every month.</p></div>
+    <div class="split"><h3>What could help</h3><p>Policy like a bottle bill would help, and data from a working pilot is what makes that case. But the plan doesn't count on policy coming first.</p></div>
+    <div class="next"><span>Next</span><a href="#about">About →</a></div>
+  </section>
+</div>
+
+<!-- ABOUT -->
+<div class="page" data-page="about" hidden>
+  <section class="phero"><div class="wrap"><div class="k">Project</div><h1>About Curbcheck.</h1><p>A semester project for a humanitarian engineering course at LSU.</p></div></section>
+  <section class="sec wrap">
+    <div class="split"><h3>Urwah Abbas</h3><p>Agricultural and Biological Engineering student at LSU. The idea came from a glass recycling capstone, which showed that recovering material depends on more than equipment: what comes in, how clean it is, and whether anyone buys what comes out.</p></div>
+    <div class="split"><h3>About the data</h3><p>CO2 numbers come from EPA WARM, prices from November 2026 market reports, landfill fees from EREF, contamination from The Recycling Partnership, and glass plant distances from research. Some inputs are still estimates. Every source is listed on the <a href="#method">How It Works</a> page.</p></div>
+    <div class="next"><span>Back to start</span><a href="#home">Home →</a></div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><div class="fb">CURBCHECK</div><p style="max-width:32ch;margin-top:14px">Recycle what makes sense where you live.</p></div>
+      <div><h4>Product</h4><ul><li><a href="#checker">Region Checker</a></li><li><a href="#compare">Compare Regions</a></li><li><a href="#game">Play Haul It</a></li><li><a href="#town">Play Town Run 3D</a></li><li><a href="#method">How It Works</a></li></ul></div>
+      <div><h4>Research</h4><ul><li><a href="#explain">Explained Simply</a></li><li><a href="#problem">The Problem</a></li><li><a href="#literature">Literature</a></li><li><a href="#stakeholders">Stakeholders</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="#solution">The Solution</a></li><li><a href="#pilot">Louisiana Pilot</a></li><li><a href="#about">About</a></li></ul></div>
+    </div>
+    <div class="fine2"><span>A humanitarian engineering project by Urwah Abbas, LSU</span><span><a href="#method">Data sources</a> · some inputs are estimates</span></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+/* =====================================================================
+   Curbcheck — one-page site, all scripts in this file.
+   1. Shared helpers
+   2. Shared data + the recycling model (used by the checker AND the games)
+   3. Site chrome: mega menu, router, home hero scene
+   4. Region Checker, Compare Regions, How It Works table
+   5. Game: Haul It (2D canvas)
+   6. Game: Town Run (three.js 3D, with a 2D canvas fallback)
+   7. Boot
+   ===================================================================== */
+'use strict';
+
+/* ---------- 1. Shared helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const join = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+const cap = s => s.replace(/^./, x => x.toUpperCase());
+const dollars = v => (v < 0 ? '−$' : '$') + Math.round(Math.abs(v));
+const isHidden = el => el.closest('.page').hidden;
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function rr(c, x, y, w, h, r) {            // rounded-rect path on any 2D context
+  c.beginPath(); c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function toggleFullscreen(el) {
+  try { if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen?.().catch(() => {}); } catch (e) {}
+}
+
+/* ---------- 2. Shared data + recycling model ---------- */
+// save  = t CO2e saved per ton recycled instead of landfilled: EPA WARM v16 recycling factor minus landfill factor
+// price = $ per ton, national bale prices (Resource Recycling, Nov 2026); glass = midpoint of $10-58/ton
+// proc  = $ per ton to sort and bale, max = longest practical haul in miles (both are model assumptions)
+const MATERIALS = [
+  {k:'al',  n:'Aluminum',  s:'Cans',             save:9.15, price:1931, proc:90,  max:1500},  // WARM -9.13 / +0.02; UBC 96.56 c/lb
+  {k:'cb',  n:'Cardboard', s:'Boxes',            save:3.32, price:93,   proc:70,  max:600},   // WARM -3.14 / +0.18; OCC $93/t
+  {k:'mp',  n:'Paper',     s:'Mixed paper',      save:3.62, price:37.5, proc:75,  max:500},   // WARM -3.55 / +0.07; $35-40/t
+  {k:'pet', n:'Plastic',   s:'PET bottles',      save:1.06, price:53,   proc:110, max:900},   // WARM -1.04 / +0.02; 2.64 c/lb
+  {k:'gl',  n:'Glass',     s:'Bottles and jars', save:0.30, price:34,   proc:45,  max:250}    // WARM -0.28 / +0.02
+];
+// fee    = average landfill tipping fee, EREF 2023 regional averages ($/ton; Southwest uses Mountains/Plains)
+// contam = 18%, middle of the 15-20% curbside average (The Recycling Partnership, 2024)
+// d.gl   = road miles to the nearest operating glass bottle plant (researched, rounded); other d values are estimates
+// Order = map order (NW, NE, SW, SE). United States only, for now.
+const REGIONS = {
+  nw: {a:'NW', n:'the Northwest', t:'Northwest', c:'Portland, OR',    s:'Bottle bill, glass bottle plant in town',                 fee:62, contam:18, d:{al:420, cb:90,  mp:110, pet:180, gl:10}},
+  ne: {a:'NE', n:'the Northeast', t:'Northeast', c:'Boston, MA',      s:'Priciest landfills; the Milford glass plant closed in 2018', fee:84, contam:18, d:{al:300, cb:60,  mp:80,  pet:150, gl:320}},
+  sw: {a:'SW', n:'the Southwest', t:'Southwest', c:'Phoenix, AZ',     s:'Spread out; nearest glass plant is in Los Angeles',        fee:50, contam:18, d:{al:380, cb:140, mp:200, pet:300, gl:370}},
+  se: {a:'SE', n:'the Southeast', t:'Southeast', c:'Baton Rouge, LA', s:'Cheapest landfills; nearest glass plant is in Atlanta',     fee:43, contam:18, d:{al:450, cb:120, mp:180, pet:350, gl:480}}
+};
+// Model assumptions. e = extra t CO2 per ton from the collection method, c = extra $ per ton.
+// The special-trip value comes from a ~10 mile car trip to drop off ~20 lb.
+const MODES = {
+  curb:  {n:'Curbside, one truck',         d:'All recyclables ride together on existing routes.',      e:0.01,  c:30},
+  split: {n:'Separate trucks',             d:'A truck per material. More fuel per ton.',               e:0.04,  c:55},
+  onway: {n:'Drop-off where people shop',  d:'Bins at grocery stores and schools.',                    e:0.005, c:10},
+  trip:  {n:'Special drive to a drop-off', d:'People drive about 10 miles just to drop off 20 lb.',    e:0.44,  c:10}
+};
+const CALLS = {go:['Recycle','var(--go)'], fund:['Needs funding','var(--hold)'], buyer:['Find a buyer','var(--hold)'], stop:['Skip for now','var(--stop)']};
+const TRUCK_CO2_PER_TON_MILE = 0.0001, TRUCK_COST_PER_TON_MILE = 0.15, FUNDING_LIMIT = 40;
+
+// The whole model in one pure function: material + miles + setup -> CO2, cost and the call.
+function evaluate(m, dist, {fee, contam, mode}) {
+  const keep = 1 - contam / 100, M = MODES[mode];
+  const env = m.save * keep - dist * TRUCK_CO2_PER_TON_MILE - M.e;
+  const cost = dist * TRUCK_COST_PER_TON_MILE + m.proc + M.c - m.price * keep - fee;
+  const call = env <= 0 ? 'stop' : dist > m.max ? 'buyer' : cost > FUNDING_LIMIT ? 'fund' : 'go';
+  return {env, cost, call};
+}
+const GLASS = MATERIALS.find(m => m.k === 'gl');
+// Does glass pay in a region with its default setup and curbside pickup? Haul It uses this.
+const glassPays = rk => { const R = REGIONS[rk]; return evaluate(GLASS, R.d.gl, {fee:R.fee, contam:R.contam, mode:'curb'}).call === 'go'; };
+
+/* ---------- 3. Site chrome: mega menu, router, hero ---------- */
+const Site = (() => {
+  const mega = $('mega'), burger = $('burger'), btns = [...document.querySelectorAll('.menu button')];
+  const GROUPS = ['product', 'research', 'project'];
+  const canHover = () => matchMedia('(hover:hover)').matches;
+  let openKey = null, hoverAt = 0, navAt = 0;
+
+  function setMenu(k) {
+    openKey = k; mega.hidden = !k;
+    btns.forEach(b => b.setAttribute('aria-expanded', b.dataset.m === k));
+    burger.setAttribute('aria-expanded', !!k);
+    mega.querySelectorAll('.cols>div').forEach((c, i) => { c.style.opacity = (!k || k === 'all' || GROUPS[i] === k) ? 1 : .4; });
+  }
+  btns.forEach(b => {
+    b.addEventListener('click', () => {
+      if (Date.now() - hoverAt < 500 && openKey === b.dataset.m) return;   // hover already opened it
+      setMenu(openKey === b.dataset.m ? null : b.dataset.m);
+    });
+    b.addEventListener('mouseenter', () => {
+      if (canHover() && openKey !== b.dataset.m && Date.now() - navAt > 700) { hoverAt = Date.now(); setMenu(b.dataset.m); }
+    });
+  });
+  burger.addEventListener('click', () => setMenu(openKey ? null : 'all'));
+  document.querySelector('.top').addEventListener('mouseleave', () => { if (canHover() && openKey !== 'all') setMenu(null); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(null); });
+  document.addEventListener('click', e => { if (openKey && !e.target.closest('.top')) setMenu(null); });
+
+  const PAGES = [...document.querySelectorAll('.page')].map(p => p.dataset.page);
+  function route() {
+    const h = location.hash.slice(1), pg = PAGES.includes(h) ? h : 'home';
+    document.querySelectorAll('.page').forEach(p => { p.hidden = p.dataset.page !== pg; });
+    navAt = Date.now(); setMenu(null); window.scrollTo(0, 0);
+    document.title = pg === 'home' ? 'Curbcheck' : 'Curbcheck · ' + cap(pg);
+  }
+  window.addEventListener('hashchange', route);
+
+  // Home hero: night street of curbside bins under a streetlight (seeded, so it's the same every load)
+  function drawHero() {
+    let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    let stars = '';
+    for (let i = 0; i < 70; i++) stars += `<circle cx="${(rnd()*1600).toFixed(0)}" cy="${(rnd()*420).toFixed(0)}" r="${(rnd()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(rnd()*.5+.15).toFixed(2)}"/>`;
+    const bin = (x, h, lit) => { const w = h*.62, y = 760-h; return `<g><path d="M${x-w/2} ${y+h*.12}h${w}l${-w*.07} ${h*.88}h${-w*.86}z" fill="${lit?'#2b2b2b':'#191919'}"/><path d="M${x+w/2} ${y+h*.12}l${-w*.07} ${h*.88}h${-w*.18}l${w*.12} ${-h*.88}z" fill="#3a3a3a" opacity="${lit?.9:.4}"/><rect x="${x-w/2-6}" y="${y}" width="${w+12}" height="${h*.12}" rx="4" fill="${lit?'#333':'#202020'}"/><rect x="${x-w/2-6}" y="${y}" width="${w+12}" height="3" fill="#fff" opacity="${lit?.35:.08}"/><circle cx="${x-w*.34}" cy="762" r="${h*.06}" fill="#0b0b0b"/><circle cx="${x+w*.34}" cy="762" r="${h*.06}" fill="#0b0b0b"/></g>`; };
+    const houses = [[60,300,330],[420,250,280],[700,360,250],[1080,280,310],[1380,320,270]].map(([x,w,h]) => `<rect x="${x}" y="${700-h}" width="${w}" height="${h}" fill="#141414"/><path d="M${x-10} ${700-h}l${w/2+10} -${h*.3}l${w/2+10} ${h*.3}z" fill="#141414"/><rect x="${x+w*.2}" y="${700-h*.62}" width="${w*.18}" height="${h*.2}" fill="#3d3a33" opacity=".45"/><rect x="${x+w*.6}" y="${700-h*.62}" width="${w*.18}" height="${h*.2}" fill="#1c1c1c"/>`).join('');
+    $('scene').innerHTML = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050505"/><stop offset="1" stop-color="#1d1d1d"/></linearGradient><radialGradient id="glow" cx="1180" cy="460" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="900" fill="url(#sky)"/>${stars}${houses}<rect y="700" width="1600" height="200" fill="#101010"/><rect y="760" width="1600" height="6" fill="#262626"/><rect width="1600" height="900" fill="url(#glow)"/><rect x="1136" y="300" width="8" height="460" fill="#262626"/><path d="M1140 300h70" stroke="#262626" stroke-width="8"/><rect x="1192" y="296" width="44" height="12" rx="3" fill="#ddd"/><path d="M1196 308 L1110 760 H1320 Z" fill="#fff" opacity=".05"/>${bin(930,140,0)}${bin(1070,155,1)}${bin(1210,165,1)}${bin(1350,155,1)}${bin(1490,140,0)}`;
+  }
+  return {route, drawHero};
+})();
+
+/* ---------- 4. Region Checker + Compare + How It Works ---------- */
+const Checker = (() => {
+  const KEY = 'curbcheck5';   // bumped when the data changed, so old saved settings don't override it
+  let st = {};   // {reg, mode, fee, contam, d:{...miles}}
+
+  function renderChecker() {
+    const R = REGIONS[st.reg];
+    $('contamV').textContent = st.contam + '%';
+    $('feeV').textContent = '$' + st.fee + ' per ton';
+    $('regNote').textContent = `${R.c}. ${R.s}.`;
+    $('modeNote').textContent = MODES[st.mode].d;
+    document.querySelectorAll('#region button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === st.reg));
+    document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === st.mode));
+
+    const res = MATERIALS.map(m => ({m, ...evaluate(m, st.d[m.k], st)}));
+    const MAX = Math.sqrt(9.2);   // square-root bar scale so small savings stay visible
+    $('rows').innerHTML = res.map(r => {
+      const [label, col] = CALLS[r.call], w = Math.min(Math.sqrt(Math.abs(r.env)) / MAX, 1) * 100;
+      const co2 = r.env > 0 ? r.env.toFixed(2) + ' t CO2 saved per ton' : Math.abs(r.env).toFixed(2) + ' t CO2 added per ton';
+      return `<div class="row"><div class="m">${esc(r.m.n)}<small>${esc(r.m.s)}, ${st.d[r.m.k]} mi to buyer</small></div><div class="bar"><div class="meter"><i class="${r.env > 0 ? '' : 'neg'}" style="width:${w}%"></i></div><div class="mv">${co2}</div></div><div class="cost">${dollars(r.cost)}<small>per ton</small></div><span class="call" style="color:${col}">${label}</span></div>`;
+    }).join('');
+
+    const names = c => res.filter(r => c.includes(r.call)).map(r => r.m.n.toLowerCase());
+    const go = names(['go']), hold = names(['fund', 'buyer']), stop = names(['stop']);
+    $('answer').textContent = go.length ? `In ${R.n}, collect ${join(go)}.` : `In ${R.n}, nothing pays off yet.`;
+    const p = [];
+    if (hold.length) p.push(`${cap(join(hold))} ${hold.length > 1 ? 'save' : 'saves'} CO2 but ${hold.length > 1 ? 'need' : 'needs'} funding or a closer buyer.`);
+    if (stop.length) p.push(`${cap(join(stop))} ${stop.length > 1 ? 'add' : 'adds'} more CO2 than ${stop.length > 1 ? 'they save' : 'it saves'} with this setup.`);
+    $('answerSub').textContent = p.join(' ') || 'Every material passes with this setup.';
+  }
+
+  function renderCompare() {
+    $('cmpHead').innerHTML = '<tr><th>Region</th>' + MATERIALS.map(m => `<th>${esc(m.n)}</th>`).join('') + '</tr>';
+    const glassOk = [];
+    $('cmpBody').innerHTML = Object.entries(REGIONS).map(([k, R]) => {
+      // the selected region keeps your edited fee and miles; every region shares your mode and contamination
+      const mine = k === st.reg, fee = mine ? st.fee : R.fee, d = mine ? st.d : R.d;
+      const cells = MATERIALS.map(m => {
+        const {call} = evaluate(m, d[m.k], {fee, contam:st.contam, mode:st.mode});
+        if (m.k === 'gl' && call === 'go') glassOk.push(R.n);
+        const [label, col] = CALLS[call];
+        return `<td><span class="call" style="color:${col}">${label}</span></td>`;
+      }).join('');
+      return `<tr><th>${esc(R.t)}<small>${esc(R.c)}</small></th>${cells}</tr>`;
+    }).join('');
+    $('cmpNote').textContent = `All four regions with ${MODES[st.mode].n.toLowerCase()} collection at ${st.contam}% contamination. ` +
+      (glassOk.length ? `Glass only passes in ${join(glassOk)}.` : 'Glass passes nowhere with this setup.');
+  }
+
+  function render() { renderChecker(); renderCompare(); store.set(KEY, st); }
+
+  function setup() {
+    $('contam').value = st.contam; $('fee').value = st.fee;
+    $('dists').innerHTML = MATERIALS.map(m => `<div><label for="d-${m.k}">${esc(m.n)}</label><input type="number" inputmode="numeric" id="d-${m.k}" min="0" max="3000" step="10" value="${st.d[m.k]}"></div>`).join('');
+    render();
+  }
+  function load(rk) { const R = REGIONS[rk]; st = {reg:rk, mode:st.mode || 'curb', fee:R.fee, contam:R.contam, d:{...R.d}}; setup(); }
+
+  function init() {
+    $('region').innerHTML = Object.entries(REGIONS).map(([k, R]) => `<button type="button" data-k="${k}" aria-pressed="false"><b>${R.a}</b><span>${esc(R.t)}<small>${esc(R.c)}</small></span></button>`).join('');
+    $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button type="button" data-k="${k}">${esc(m.n)}</button>`).join('');
+    $('mtBody').innerHTML = MATERIALS.map(m => `<tr><td>${esc(m.n)}</td><td>${m.save.toFixed(2)}</td><td>${m.price}</td><td>${m.proc}</td><td>${m.max}</td></tr>`).join('');
+    $('region').addEventListener('click', e => { const b = e.target.closest('button'); if (b) load(b.dataset.k); });
+    $('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.mode = b.dataset.k; render(); } });
+    $('contam').addEventListener('input', e => { st.contam = +e.target.value; render(); });
+    $('fee').addEventListener('input', e => { st.fee = +e.target.value; render(); });
+    $('dists').addEventListener('input', e => { const v = parseFloat(e.target.value); st.d[e.target.id.slice(2)] = isFinite(v) && v >= 0 ? v : 0; render(); });
+    const saved = store.get(KEY);
+    if (saved && REGIONS[saved.reg] && MODES[saved.mode] && saved.d) { st = saved; setup(); } else load('se');
+  }
+  return {init};
+})();
+
+/* ---------- 5. Game: Haul It ---------- */
+const Haul = (() => {
+  const stage = $('stage'), cv = $('cv'), ov = $('ov'), ctx = cv.getContext('2d');
+  const LEN = 45, BEST_KEY = 'haulbest';
+  const GLASS_YES = 4, GLASS_NO = -6;
+  // v = $ per catch (glass depends on region), w = how often it falls, n = legend label
+  const KINDS = {can:{v:20, w:16, n:'Can'}, box:{v:8, w:18, n:'Box'}, pet:{v:6, w:18, n:'Bottle'}, paper:{v:3, w:12, n:'Paper'}, glass:{v:0, w:20, n:'Glass'}, bag:{v:-15, w:16, n:'Trash'}};
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const K = {ArrowLeft:'l', a:'l', A:'l', ArrowRight:'r', d:'r', D:'r'};
+  let reg = 'se', W = 0, H = 0, run = false, last = 0, el = 0, money = 0, trash = 0, spawnT = 0;
+  let items = [], pops = [], tx = 0, goal = null, keys = {l:0, r:0}, shake = 0, caught = {};
+  let best = +store.get(BEST_KEY) || 0;
+
+  const glassValue = rk => glassPays(rk) ? GLASS_YES : GLASS_NO;
+  const glassNote = rk => { const mi = REGIONS[rk].d.gl; return glassPays(rk) ? `Glass buyer ${mi} miles away. Glass pays here.` : `Nearest glass buyer is ${mi} miles away. Dodge the glass.`; };
+  const value = k => k === 'glass' ? glassValue(reg) : KINDS[k].v;
+  const truckW = () => Math.max(90, Math.min(180, W * .15));
+
+  // ---- drawing (every function takes the context, so the legend icons reuse it)
+  function bottle(c, r, body, capCol) {
+    c.beginPath(); c.moveTo(-r*.22, -r*1.05); c.lineTo(r*.22, -r*1.05); c.lineTo(r*.22, -r*.55);
+    c.quadraticCurveTo(r*.55, -r*.4, r*.55, -r*.05); c.lineTo(r*.55, r*.95); c.lineTo(-r*.55, r*.95); c.lineTo(-r*.55, -r*.05);
+    c.quadraticCurveTo(-r*.55, -r*.4, -r*.22, -r*.55); c.closePath(); c.fillStyle = body; c.fill();
+    c.fillStyle = capCol; c.fillRect(-r*.26, -r*1.2, r*.52, r*.22);
+  }
+  function drawItem(c, it) {
+    const r = it.r; c.save(); c.translate(it.x, it.y); c.rotate(it.a);
+    if (it.k === 'can') { rr(c, -r*.5, -r*.85, r, r*1.7, r*.18); c.fillStyle = '#c3c7cc'; c.fill(); c.fillStyle = '#d23b2e'; c.fillRect(-r*.5, -r*.25, r, r*.55); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(-r*.32, -r*.7, r*.14, r*1.35); }
+    else if (it.k === 'box') { c.fillStyle = '#c99d64'; c.fillRect(-r*.85, -r*.7, r*1.7, r*1.4); c.fillStyle = '#e2bd86'; c.fillRect(-r*.85, -r*.7, r*1.7, r*.3); c.fillStyle = '#9c7443'; c.fillRect(-r*.08, -r*.7, r*.16, r*1.4); }
+    else if (it.k === 'pet') { bottle(c, r, '#bfe2f5', '#1f5fd0'); c.fillStyle = '#1f5fd0'; c.fillRect(-r*.55, r*.15, r*1.1, r*.35); }
+    else if (it.k === 'glass') { bottle(c, r, '#3f7350', '#24402d'); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(-r*.38, -r*.05, r*.14, r*.8); }
+    else if (it.k === 'paper') { c.fillStyle = '#fff'; c.fillRect(-r*.65, -r*.85, r*1.3, r*1.7); c.strokeStyle = '#999'; c.lineWidth = 2; for (let j = 0; j < 4; j++) { c.beginPath(); c.moveTo(-r*.42, -r*.45 + j*r*.33); c.lineTo(r*.42, -r*.45 + j*r*.33); c.stroke(); } }
+    else { c.fillStyle = '#1b1b1b'; c.beginPath(); c.ellipse(0, r*.15, r*.85, r*.78, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-r*.3, -r*.55); c.lineTo(0, -r*.85); c.lineTo(r*.3, -r*.55); c.fill(); c.fillStyle = '#444'; c.fillRect(-r*.18, -r*.65, r*.36, r*.14); }
+    c.restore();
+  }
+  function drawTruck() {
+    const w = truckW(), h = w*.5, x = tx - w/2, y = H - h - 26;
+    ctx.fillStyle = '#111'; rr(ctx, x, y, w*.74, h, 6); ctx.fill();
+    ctx.fillStyle = '#1f7a4d'; ctx.fillRect(x, y + h*.42, w*.74, h*.18);
+    ctx.fillStyle = '#222'; rr(ctx, x + w*.76, y + h*.3, w*.24, h*.7, 6); ctx.fill();
+    ctx.fillStyle = '#9fc3e0'; ctx.fillRect(x + w*.82, y + h*.38, w*.13, h*.22);
+    [x + w*.18, x + w*.56, x + w*.88].forEach(cx => { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(cx, y + h + 2, h*.2, 0, 7); ctx.fill(); ctx.fillStyle = '#777'; ctx.beginPath(); ctx.arc(cx, y + h + 2, h*.08, 0, 7); ctx.fill(); });
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + w*.27, y + h*.2); ctx.arc(x + w*.37, y + h*.22, h*.12, Math.PI, 0); ctx.stroke();
+  }
+  const HOUSES = [.62, .48, .7, .55, .66, .5, .6];
+  function drawStreet() {
+    ctx.fillStyle = '#eef0ec'; ctx.fillRect(-20, -20, W + 40, H + 40);
+    HOUSES.forEach((f, i) => {
+      const hw = W/7*.78, hx = i*W/7 + W/7*.11, hh = H*.32*f, hy = H - 24 - hh;
+      ctx.fillStyle = '#e0e3dd'; ctx.fillRect(hx, hy, hw, hh);
+      ctx.beginPath(); ctx.moveTo(hx - 6, hy); ctx.lineTo(hx + hw/2, hy - hh*.35); ctx.lineTo(hx + hw + 6, hy); ctx.fill();
+      ctx.fillStyle = '#d3d7cf'; ctx.fillRect(hx + hw*.2, hy + hh*.3, hw*.2, hh*.22); ctx.fillRect(hx + hw*.6, hy + hh*.3, hw*.2, hh*.22);
+    });
+    ctx.fillStyle = '#2a2a2a'; ctx.fillRect(-20, H - 24, W + 40, 44);
+    ctx.fillStyle = '#ddd'; for (let i = -1; i < 12; i++) ctx.fillRect(i*W/10 + ((el*120) % (W/10)), H - 13, W/22, 3);
+  }
+  function draw() {
+    if (!W) return;
+    ctx.save(); if (shake > 0 && !reduce) ctx.translate((Math.random() - .5)*shake, (Math.random() - .5)*shake);
+    drawStreet(); items.forEach(it => drawItem(ctx, it)); drawTruck();
+    ctx.textAlign = 'center'; ctx.font = '600 20px Inter, sans-serif';
+    pops.forEach(p => { ctx.globalAlpha = Math.max(0, 1 - p.t/.9); ctx.fillStyle = p.c; ctx.fillText(p.s, p.x, p.y - p.t*60); }); ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+  function size() {
+    const r = stage.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height;
+    cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!tx) tx = W/2; if (!run) draw();
+  }
+
+  // ---- game loop
+  function hud() { $('hMoney').textContent = dollars(money); $('hTime').textContent = Math.max(0, Math.ceil(LEN - el)); $('hTrash').textContent = trash; $('hReg').textContent = REGIONS[reg].a; }
+  function spawn() {
+    const total = Object.values(KINDS).reduce((a, b) => a + b.w, 0); let q = Math.random()*total, k = 'can';
+    for (const [kk, o] of Object.entries(KINDS)) { q -= o.w; if (q <= 0) { k = kk; break; } }
+    const r = Math.max(18, Math.min(36, W*.026));
+    items.push({k, r, x: r + Math.random()*(W - 2*r), y: -r*1.5, a: (Math.random() - .5)*.6, va: (Math.random() - .5)*1.6, vy: H*(.30 + el*.011)*(.85 + Math.random()*.3)});
+  }
+  function step(t) {
+    if (!run) return;
+    const dt = Math.min(.05, (t - last)/1000 || 0); last = t; el += dt;
+    if (keys.l) tx -= W*1.15*dt; if (keys.r) tx += W*1.15*dt;
+    if (goal != null) tx += (goal - tx)*Math.min(1, dt*14);
+    const w = truckW(); tx = Math.max(w/2, Math.min(W - w/2, tx));
+    spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(.32, .85 - el*.012); }
+    const tr = {x: tx - w/2, y: H - w*.5 - 26, w: w*.74};
+    for (let j = items.length - 1; j >= 0; j--) {
+      const it = items[j]; it.y += it.vy*dt; it.a += it.va*dt;
+      const inTruck = it.y + it.r*.8 >= tr.y && it.y < tr.y + 28 && it.x > tr.x - it.r*.4 && it.x < tr.x + tr.w + it.r*.4;
+      if (inTruck) {
+        const v = value(it.k); money += v; caught[it.k] = (caught[it.k] || 0) + 1;
+        if (it.k === 'bag') { trash++; shake = 12; }
+        pops.push({x: it.x, y: tr.y - 8, t: 0, s: (v >= 0 ? '+$' : '−$') + Math.abs(v), c: v >= 0 ? '#1f7a4d' : '#c8361d'});
+        items.splice(j, 1); continue;
+      }
+      if (it.y - it.r > H) items.splice(j, 1);
+    }
+    pops.forEach(p => p.t += dt); pops = pops.filter(p => p.t < .9); shake = Math.max(0, shake - dt*40);
+    hud(); draw();
+    if (el >= LEN) { end(); return; }
+    if (isHidden(stage)) { run = false; menu(); return; }
+    requestAnimationFrame(step);
+  }
+  function start() {
+    items = []; pops = []; money = 0; trash = 0; el = 0; spawnT = .3; caught = {}; tx = W/2; goal = null;
+    ov.hidden = true; run = true; last = performance.now(); hud(); requestAnimationFrame(step);
+  }
+
+  // ---- screens
+  const ICON = {};
+  function icon(k) {
+    if (ICON[k]) return ICON[k];
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    drawItem(c.getContext('2d'), {k, r:30, x:48, y:50, a:0});
+    return ICON[k] = c.toDataURL();
+  }
+  function legend() {
+    const chip = k => { const v = value(k); return `<span class="${v > 0 ? 'g' : 'r'}"><img src="${icon(k)}" alt="">${KINDS[k].n} <b>${v > 0 ? '+$' : '−$'}${Math.abs(v)}</b></span>`; };
+    return `<div class="lg">${Object.keys(KINDS).map(chip).join('')}</div>`;
+  }
+  const regionBtns = () => `<div class="rg">${Object.entries(REGIONS).map(([k, o]) => `<button type="button" data-r="${k}" aria-pressed="${k === reg}"><b>${o.a}</b><small>${o.t}</small></button>`).join('')}</div>`;
+  function menu() {
+    ov.hidden = false;
+    ov.innerHTML = `<h2>Haul It</h2><p>Catch recyclables, dodge trash. ${LEN} seconds. Steer with the arrow keys or by dragging.</p><div class="rgl">Pick a region<small>United States only, for now</small></div>${regionBtns()}${legend()}<p class="gnote" id="ovNote">${glassNote(reg)}</p><button type="button" class="btn" data-go>Start →</button>`;
+  }
+  function end() {
+    run = false;
+    const g = caught.glass || 0, pays = glassPays(reg), t = REGIONS[reg].t, isBest = money > best;
+    if (isBest) { best = money; store.set(BEST_KEY, best); }
+    let lesson;
+    if (!pays && g > 0) lesson = `You hauled ${g} glass ${g > 1 ? 'bottles' : 'bottle'} that lost money. In the ${t}, the nearest glass buyer is too far away. That's the whole point of my project: what's worth recycling depends on where you are.`;
+    else if (!pays) lesson = `You dodged the glass. Smart. In the ${t}, glass costs more to haul than it's worth. Now try the Northwest, where there's a glass plant in town, and see what changes.`;
+    else lesson = `In the ${t}, glass buyers are close, so glass paid off. Try the Southeast next: same bottles, different answer.`;
+    if (trash) lesson += ` You also caught ${trash} trash ${trash > 1 ? 'bags' : 'bag'}. In real life, too much trash in a load can get the whole thing rejected.`;
+    ov.hidden = false;
+    ov.innerHTML = `<p style="margin:0 0 6px">${isBest ? 'New best!' : 'Time’s up. Best: ' + dollars(best)}</p><div class="big">${dollars(money)}</div><p>${lesson}</p>${regionBtns()}<button type="button" class="btn" data-go>Drive again →</button>`;
+  }
+
+  // ---- input
+  function init() {
+    new ResizeObserver(size).observe(stage);
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.r) {
+        reg = b.dataset.r; hud();
+        ov.querySelectorAll('.rg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.r === reg));
+        const note = ov.querySelector('#ovNote'); if (note) note.textContent = glassNote(reg);
+        const lg = ov.querySelector('.lg'); if (lg) lg.outerHTML = legend();
+      }
+      if (b.dataset.go !== undefined) start();
+    });
+    addEventListener('keydown', e => { if (!run || !K[e.key]) return; keys[K[e.key]] = 1; goal = null; e.preventDefault(); });
+    addEventListener('keyup', e => { if (K[e.key]) keys[K[e.key]] = 0; });
+    const aim = e => { goal = e.clientX - stage.getBoundingClientRect().left; };
+    stage.addEventListener('pointerdown', e => { if (!run) return; aim(e); stage.setPointerCapture?.(e.pointerId); });
+    stage.addEventListener('pointermove', e => { if (run && (e.buttons || e.pointerType === 'mouse')) aim(e); });
+    $('hFs').addEventListener('click', () => toggleFullscreen(stage));
+    hud(); menu(); size();
+  }
+  return {init};
+})();
+
+/* ---------- 6. Game: Town Run (3D with a 2D fallback) ---------- */
+const Town = (() => {
+// ---- map data (tile units: 24 x 15)
+const st=$('tStage'),cv=$('tCv'),ctx=cv.getContext('2d'),ov=$('tOv');
+const COLS=24,ROWS=15;
+const B=[
+ {x:1,y:1,w:5,h:4,c:'#e8b4a0',r:'#c46e54',n:"Rita's house",door:[3.5,5]},
+ {x:9.5,y:1,w:5,h:4,c:'#f2d38a',r:'#d9a53a',n:'Grocery',door:[12,5]},
+ {x:18,y:1,w:5,h:4,c:'#d9dde3',r:'#8a96a6',n:'City Hall',door:[20.5,5]},
+ {x:1,y:9.5,w:5,h:4,c:'#bcd4f0',r:'#4f7fc0',n:'School',door:[3.5,9.5]},
+ {x:18,y:9.5,w:5,h:4,c:'#c9c9c9',r:'#555',n:'Sorting plant',door:[20.5,9.5]}
+];
+const TREES=[[9.9,9.9],[14.1,9.9],[9.9,13.6],[14.1,13.6],[6.6,0.6],[0.6,6],[23.4,6]];
+const TRUCK={x:13,y:6.25,w:2.4,h:1.3};
+const SOLID=[...B,TRUCK,...TREES.map(([x,y])=>({x:x-.35,y:y-.35,w:.7,h:.7}))];
+const NPC={
+ rita:{x:3.5,y:5.7,n:'Rita',role:'Resident',shirt:'#c2410c',hair:'#3b2416',skin:'#c98b5e'},
+ lee:{x:20.5,y:5.7,n:'Mayor Lee',role:'City Hall',shirt:'#334155',hair:'#111',skin:'#e8c39e',hat:'#111'},
+ dev:{x:12.2,y:7.4,n:'Dev',role:'Truck driver',shirt:'#1f7a4d',hair:'#5a3a22',skin:'#8d5a3b',hat:'#f59e0b'},
+ jay:{x:3.5,y:9.0,n:'Jay',role:'Student',shirt:'#2563eb',hair:'#f2c14e',skin:'#f1c9a5'},
+ sam:{x:20.5,y:9.0,n:'Sam',role:'Plant manager',shirt:'#6b7280',hair:'#9a3412',skin:'#d6a57a',hat:'#fde047'}
+};
+const SPOTS={grocery:{x:12,y:5.6},sign:{x:23.2,y:8.9}};
+const ITEM0=[['can',1.5,7.3],['can',23.4,1.2],['can',16,13.8],['can',7.9,13.8],['can',8,0.8],['bag',10.6,10.8],['bag',13.4,11.2],['bag',11.4,13.2],['pet',0.7,13.8],['pet',23.4,13.8],['pet',16,1.1],['pet',16,4.6]];
+const NEED={dev:5,sam:3,jay:4};
+const GLASS_MI=REGIONS.se.d.gl;   // the town is in the Southeast
+// ---- game state
+let G3=null,hd=0,yaw=0,yawT=0,zoom=1;
+let T=32,W=0,H=0,dpr=1,cam={x:0,y:0},pl,items,q,inv,keys={},run=false,last=0,clock=0,t0=0,moving=false,face=1,dlg=null,dq=[];
+function reset(){pl={x:8,y:7};items=ITEM0.map(([k,x,y])=>({k,x,y}));q={rita:0,dev:0,sam:0,lee:0,jay:0};inv={can:0,bag:0,pet:0};dlg=null;$('tDlg').hidden=true;tasks();if(G3)G3.reset()}
+function size(){const r=st.getBoundingClientRect();if(!r.width)return;dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);T=Math.max(30,Math.min(W/COLS,H/ROWS));if(G3)G3.size(W,H);draw()}
+new ResizeObserver(size).observe(st);
+// ---- collision + 2D fallback renderer
+const rrc=(x,y,w,h,r)=>rr(ctx,x,y,w,h,r);
+function hit(x,y){const r=.3;if(x<r||y<r||x>COLS-r||y>ROWS-r)return true;return SOLID.some(b=>x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)}
+const X=v=>v*T-cam.x,Y=v=>v*T-cam.y;
+function person(x,y,o,walk,f){
+  const px=X(x),py=Y(y),s=T/32,b=walk?Math.sin(clock*14)*2.2*s:0;
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(px,py+2*s,9*s,4*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#222';ctx.fillRect(px-5*s,py-8*s+b,4*s,9*s-b);ctx.fillRect(px+1*s,py-8*s-b,4*s,9*s+b);
+  ctx.fillStyle=o.shirt;rrc(px-8*s,py-21*s,16*s,15*s,4*s);ctx.fill();
+  if(o.vest){ctx.fillStyle='#a3e635';ctx.fillRect(px-8*s,py-17*s,16*s,4*s)}
+  ctx.fillStyle=o.skin;ctx.beginPath();ctx.arc(px,py-27*s,8*s,0,7);ctx.fill();
+  ctx.fillStyle=o.hair;ctx.beginPath();ctx.arc(px,py-29*s,8*s,Math.PI,0);ctx.fill();
+  if(o.hat){ctx.fillStyle=o.hat;rrc(px-9*s,py-37*s,18*s,6*s,3*s);ctx.fill();ctx.fillRect(px+(f>0?2:-12)*s,py-33*s,10*s,2.5*s)}
+  ctx.fillStyle='#111';ctx.fillRect(px+(f>0?2:-4)*s,py-28*s,2*s,2.5*s);ctx.fillRect(px+(f>0?-3:1)*s,py-28*s,2*s,2.5*s);
+}
+function itemArt(it){const x=X(it.x),y=Y(it.y),s=T/32,bob=Math.sin(clock*4+it.x)*2*s;ctx.save();ctx.translate(x,y-6*s+bob);
+  ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(0,10*s-bob,7*s,3*s,0,0,7);ctx.fill();
+  if(it.k==='can'){rrc(-5*s,-9*s,10*s,17*s,2*s);ctx.fillStyle='#c3c7cc';ctx.fill();ctx.fillStyle='#d23b2e';ctx.fillRect(-5*s,-3*s,10*s,6*s)}
+  else if(it.k==='bag'){ctx.fillStyle='#1b1b1b';ctx.beginPath();ctx.ellipse(0,1*s,9*s,8*s,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-3*s,-6*s);ctx.lineTo(0,-10*s);ctx.lineTo(3*s,-6*s);ctx.fill()}
+  else{ctx.fillStyle='#bfe2f5';rrc(-5*s,-6*s,10*s,15*s,3*s);ctx.fill();ctx.fillRect(-2.5*s,-10*s,5*s,5*s);ctx.fillStyle='#1f5fd0';ctx.fillRect(-3*s,-12*s,6*s,3*s);ctx.fillRect(-5*s,0,10*s,4*s)}
+  ctx.restore()}
+function near(){
+  const c=[];for(const[k,o]of Object.entries(NPC))c.push({k,x:o.x,y:o.y,type:'npc'});
+  c.push({k:'grocery',...SPOTS.grocery,type:'spot'},{k:'sign',...SPOTS.sign,type:'spot'});
+  let best=null,bd=1.6;c.forEach(o=>{const d=Math.hypot(o.x-pl.x,o.y-pl.y);if(d<bd){bd=d;best=o}});return best;
+}
+function draw(){
+  if(!W||!pl)return;
+  if(G3){G3.render();return}
+  const mw=COLS*T,mh=ROWS*T;
+  cam.x=mw<=W?(mw-W)/2:Math.max(0,Math.min(mw-W,pl.x*T-W/2));
+  cam.y=mh<=H?(mh-H)/2:Math.max(0,Math.min(mh-H,pl.y*T-H/2));
+  ctx.fillStyle='#bcd7ad';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#cfe3c4';ctx.fillRect(X(0),Y(0),mw,mh);
+  ctx.fillStyle='#4a4a4a';ctx.fillRect(X(0),Y(6),mw,2*T);ctx.fillRect(X(7),Y(0),2*T,mh);ctx.fillRect(X(15),Y(0),2*T,mh);
+  ctx.fillStyle='#e9e2c4';for(let i=0;i<COLS;i+=1)ctx.fillRect(X(i+.2),Y(6.97),T*.5,T*.06);for(let j=0;j<ROWS;j++){ctx.fillRect(X(7.97),Y(j+.2),T*.06,T*.5);ctx.fillRect(X(15.97),Y(j+.2),T*.06,T*.5)}
+  ctx.fillStyle='#a9d08e';rrc(X(9.5),Y(9.4),5*T,4.6*T,T*.4);ctx.fill();
+  ctx.fillStyle='#8a6d4b';ctx.font=`600 ${Math.max(11,T*.36)}px Inter, sans-serif`;ctx.textAlign='center';ctx.fillText('Park',X(12),Y(9.95));
+  B.forEach(b=>{ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(X(b.x)+5,Y(b.y)+6,b.w*T,b.h*T);ctx.fillStyle=b.c;ctx.fillRect(X(b.x),Y(b.y),b.w*T,b.h*T);ctx.fillStyle=b.r;ctx.fillRect(X(b.x),Y(b.y),b.w*T,b.h*T*.32);
+    const dy=b.door[1]===b.y?b.y:b.y+b.h-.55;ctx.fillStyle='#3b2a1a';ctx.fillRect(X(b.door[0]-.35),Y(dy),.7*T,.55*T);
+    ctx.fillStyle='#111';ctx.fillText(b.n,X(b.x+b.w/2),Y(b.y+b.h*.62))});
+  // grocery bin, sign, bench, truck
+  if(q.rita===2){ctx.fillStyle='#1f5fd0';rrc(X(13.2),Y(5.15),.7*T,.75*T,4);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(X(13.32),Y(5.35),.46*T,.08*T)}
+  ctx.fillStyle='#6b4f2f';ctx.fillRect(X(SPOTS.sign.x-.05),Y(SPOTS.sign.y-.6),.1*T,.7*T);ctx.fillStyle='#fff';ctx.strokeStyle='#000';ctx.lineWidth=1.5;rrc(X(SPOTS.sign.x-.62),Y(SPOTS.sign.y-1.2),1.24*T,.6*T,3);ctx.fill();ctx.stroke();ctx.fillStyle='#111';ctx.font=`700 ${Math.max(9,T*.24)}px Inter`;ctx.fillText(`Glass ${GLASS_MI}mi`,X(SPOTS.sign.x),Y(SPOTS.sign.y-.8));
+  if(q.jay===2){ctx.fillStyle='#1f5fd0';ctx.fillRect(X(11),Y(11.6),2*T,.22*T);ctx.fillRect(X(11),Y(11.2),2*T,.18*T);ctx.fillRect(X(11.15),Y(11.8),.15*T,.4*T);ctx.fillRect(X(12.7),Y(11.8),.15*T,.4*T)}
+  ctx.fillStyle='#1f7a4d';rrc(X(TRUCK.x),Y(TRUCK.y),1.65*T,TRUCK.h*T,5);ctx.fill();ctx.fillStyle='#222';rrc(X(TRUCK.x+1.7),Y(TRUCK.y+.2),.7*T,(TRUCK.h-.2)*T,5);ctx.fill();ctx.fillStyle='#9fc3e0';ctx.fillRect(X(TRUCK.x+1.95),Y(TRUCK.y+.35),.35*T,.4*T);
+  TREES.forEach(([x,y])=>{ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(X(x)+4,Y(y)+6,T*.5,T*.3,0,0,7);ctx.fill();ctx.fillStyle='#3f7a3a';ctx.beginPath();ctx.arc(X(x),Y(y)-T*.2,T*.55,0,7);ctx.fill();ctx.fillStyle='#5a9a4c';ctx.beginPath();ctx.arc(X(x)-T*.15,Y(y)-T*.35,T*.3,0,7);ctx.fill()});
+  items.forEach(itemArt);
+  const ppl=Object.entries(NPC).map(([k,o])=>({o,x:o.x,y:o.y,k}));ppl.push({o:{shirt:'#111',hair:'#2b1a0e',skin:'#c58c5c',vest:1},x:pl.x,y:pl.y,me:1});
+  ppl.sort((a,b)=>a.y-b.y).forEach(p=>{
+    if(p.me)person(p.x,p.y,p.o,moving,face);else person(p.x,p.y,p.o,false,pl.x>p.x?1:-1);
+    if(!p.me){const done=q[p.k]===2,mark=q[p.k]===0?'!':done?'✓':'…';ctx.fillStyle=done?'#1f7a4d':q[p.k]===0?'#f59e0b':'#fff';ctx.beginPath();ctx.arc(X(p.x),Y(p.y)-T*1.55,T*.28,0,7);ctx.fill();ctx.fillStyle=q[p.k]===1?'#111':'#fff';ctx.font=`700 ${T*.34}px Inter`;ctx.fillText(mark,X(p.x),Y(p.y)-T*1.44)}
+  });
+  const n=near();if(n&&!dlg){const lbl='E · Talk';ctx.font=`600 13px Inter`;const w=ctx.measureText(lbl).width+16;ctx.fillStyle='#000';rrc(X(n.x)-w/2,Y(n.y)-T*2.35,w,24,12);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(lbl,X(n.x),Y(n.y)-T*2.35+16)}
+}
+// ---- tasks, dialogue and quests
+function tasks(){
+  const L=[['rita','Put a recycling bin where people already shop','Talk to Rita at her house'],['dev',`Bring Dev ${NEED.dev} cans (${Math.min(inv.can,5)}/5)`,'He’s by the green truck'],['sam',`Clean ${NEED.sam} trash bags out of the park (${Math.min(inv.bag,3)}/3)`,'Talk to Sam at the plant'],['lee','Help Mayor Lee decide about glass','Check the sign by the plant'],['jay',`Find ${NEED.jay} bottles for Jay’s bench (${Math.min(inv.pet,4)}/4)`,'Jay is at the school']];
+  $('tTasks').innerHTML=L.map(([k,t,h])=>`<li class="${q[k]===2?'done':''}"><i>${q[k]===2?'✓':''}</i><span>${t}<small>${h}</small></span></li>`).join('');
+  $('tCount').textContent=Object.values(q).filter(v=>v===2).length+'/5';
+  $('tBag').innerHTML=`<span>Cans ${inv.can}</span><span>Trash bags ${inv.bag}</span><span>Bottles ${inv.pet}</span>`;
+}
+function say(name,lines,opts){dq=Array.isArray(lines)?[...lines]:[lines];dlg={name,opts:opts||null};showLine()}
+function showLine(){$('tDlg').hidden=false;$('tWho').textContent=dlg.name;$('tSay').textContent=dq[0];const last=dq.length===1;
+  $('tOpts').innerHTML=last&&dlg.opts?dlg.opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i?'alt':''}">${o.t}</button>`).join(''):`<button type="button" data-i="n">${last?'OK':'Next'}</button>`}
+function adv(i){if(!dlg)return;if(dq.length>1){dq.shift();showLine();return}const o=dlg.opts;dlg=null;$('tDlg').hidden=true;if(o&&i!=='n'&&o[i])o[i].f();else if(o&&i==='n'&&o[0])o[0].f();check()}
+$('tOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)adv(b.dataset.i==='n'?'n':+b.dataset.i)});
+function talk(){
+  const n=near();if(!n)return;const k=n.k;
+  if(k==='sign')return say('Sign',[`Nearest glass plant: ${GLASS_MI} miles that way.`,'Glass sells for about $10 to $58 a ton. That won’t cover the diesel.']);
+  if(k==='grocery'){if(q.rita===1){q.rita=2;tasks();return say('Grocery store',['You set up a recycling drop-off bin right by the front door. People already come here every week.'])}return say('Grocery store',['Busy place. Lots of people come through here every day.'])}
+  const nm=`${NPC[k].n} · ${NPC[k].role}`;
+  if(k==='rita'){if(q.rita===0){q.rita=1;tasks();return say(nm,['Hi! I’d recycle more, but the drop-off bin is way across town. I’m not driving 10 miles for one bag of cans.','Could you get a bin put at the grocery store? I go there every week anyway.'])}
+    return say(nm,q.rita===1?'The grocery store is just up the road. Walk to the front door and press E.':'A bin where I already shop? Now I’ll actually use it.')}
+  if(k==='dev'){if(q.dev===0){q.dev=1;tasks();return say(nm,['I drive the recycling truck. Cans are worth about $1,930 a ton, so I’ll haul them anywhere.','There are 5 cans lying around town. Bring them to me?'])}
+    if(q.dev===1&&inv.can>=5){q.dev=2;inv.can-=5;tasks();return say(nm,'All 5! Cans basically pay for my whole route. Thanks.')}
+    return say(nm,q.dev===2?'Route’s looking good.':`You’ve got ${inv.can} of 5 cans. Check the roads and corners of town.`)}
+  if(k==='sam'){if(q.sam===0){q.sam=1;tasks();return say(nm,['I run the sorting plant. Loads keep showing up full of trash, so whole truckloads get thrown out.','Can you clear the 3 trash bags out of the park?'])}
+    if(q.sam===1&&inv.bag>=3){q.sam=2;tasks();return say(nm,'Clean loads! Now nothing gets rejected at the plant.')}
+    return say(nm,q.sam===2?'Best week we’ve had.':`${inv.bag} of 3 bags. They’re in the park.`)}
+  if(k==='lee'){if(q.lee===2)return say(nm,'We’ll put the glass money into things that actually get recycled.');
+    q.lee=1;tasks();return say(nm,['People keep asking me: should our town collect glass?','Check the sign by the plant if you need to. So what do you think?'],[{t:'Collect glass',f:()=>say(nm,[`Hmm. The sign says the nearest glass plant is ${GLASS_MI} miles away, and glass sells for almost nothing.`,'Talk to me again if you want to rethink that.'])},{t:'Skip glass for now',f:()=>{q.lee=2;tasks();say(nm,'Makes sense. We’ll skip glass until there’s a buyer closer, and spend the money on stuff that actually gets recycled.')}}])}
+  if(k==='jay'){if(q.jay===0){q.jay=1;tasks();return say(nm,['Our class wants to turn plastic bottles into a park bench, so everyone can see what recycling turns into.','Can you find 4 bottles?'])}
+    if(q.jay===1&&inv.pet>=4){q.jay=2;inv.pet-=4;tasks();return say(nm,'That’s 4! We’ll build the bench. Go check out the park.')}
+    return say(nm,q.jay===2?'Did you see the bench? It has a sign and everything.':`${inv.pet} of 4 bottles. Try the edges of town.`)}
+}
+function check(){if(Object.values(q).every(v=>v===2)&&run){run=false;win()}}
+// ---- game loop
+function step(t){
+  if(!run)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;
+  if(isHidden(st)){run=false;return}
+  let dx=0,dy=0;if(!dlg){if(keys.l)dx--;if(keys.r)dx++;if(keys.u)dy--;if(keys.d)dy++}
+  if(G3){if(keys.rotL)yawT-=2*dt;if(keys.rotR)yawT+=2*dt;yaw+=(yawT-yaw)*Math.min(1,dt*10);if(dx||dy){const c=Math.cos(yaw),sn=Math.sin(yaw),rx=dx*c+dy*sn,rz=-dx*sn+dy*c;dx=rx;dy=rz}}
+  moving=!!(dx||dy);if(dx)face=dx>0?1:-1;if(moving)hd=Math.atan2(dx,dy);
+  if(moving){const l=Math.hypot(dx,dy),sp=4.2*dt;const nx=pl.x+dx/l*sp,ny=pl.y+dy/l*sp;if(!hit(nx,pl.y))pl.x=nx;if(!hit(pl.x,ny))pl.y=ny}
+  for(let i=items.length-1;i>=0;i--){const it=items[i];if(Math.hypot(it.x-pl.x,it.y-pl.y)<.6){inv[it.k]++;items.splice(i,1);tasks()}}
+  draw();requestAnimationFrame(step);
+}
+// ---- screens
+function intro(){ov.hidden=false;ov.innerHTML=`<h2>Town Run 3D</h2><p>You're the new recycling coordinator in a small Southeast town. The program is a mess. Walk around, talk to people, pick up stuff, and finish all 5 tasks.</p><p>Walk up to someone and press <b>E</b> or <b>Space</b> to talk. Drag to spin the camera, or use Q and R. People with a <b style="color:#f59e0b">!</b> have something for you.</p><button type="button" class="btn" data-go style="margin-top:22px">Start →</button>`}
+function win(){const sec=Math.round((performance.now()-t0)/1000);ov.hidden=false;ov.innerHTML=`<p style="margin:0">Done in ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</p><h2 style="margin-top:8px">The town's program is running.</h2><p>You just did my whole plan. You talked to the people involved. You skipped glass because the buyer was too far. You cut the trash out of the loads. You put a bin where people already go. And you made it visible with a bench.</p><p>That's the project: check what's worth it here, then make it easy and make it seen.</p><button type="button" class="btn" data-go style="margin-top:22px">Play again →</button>`}
+ov.addEventListener('click',e=>{if(e.target.closest('[data-go]')){reset();ov.hidden=true;run=true;t0=last=performance.now();requestAnimationFrame(step)}});
+// ---- input
+const KM={q:'rotL',Q:'rotL',r:'rotR',R:'rotR',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
+addEventListener('keydown',e=>{if(!run||isHidden(st))return;
+  if(KM[e.key]){keys[KM[e.key]]=1;e.preventDefault();return}
+  if(e.key==='e'||e.key==='E'||e.key===' '||e.key==='Enter'){e.preventDefault();if(dlg){if(dq.length>1||!dlg.opts)adv('n')}else talk()}
+  if(dlg&&dlg.opts&&dq.length===1&&(e.key==='1'||e.key==='2'))adv(+e.key-1)});
+addEventListener('keyup',e=>{if(KM[e.key])keys[KM[e.key]]=0});
+document.querySelectorAll('.dpad button').forEach(b=>{const d=b.dataset.d;b.addEventListener('pointerdown',e=>{keys[d]=1;e.preventDefault()});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[d]=0))});
+$('tHead').addEventListener('click',()=>{const c=$('tHud').classList.toggle('closed');$('tHead').setAttribute('aria-expanded',!c)});
+if(innerWidth<600){$('tHud').classList.add('closed');$('tHead').setAttribute('aria-expanded','false')}
+$('tRotL').addEventListener('click',()=>{yawT-=Math.PI/4});$('tRotR').addEventListener('click',()=>{yawT+=Math.PI/4});
+$('tFs').addEventListener('click',()=>toggleFullscreen(st));
+$('tAct').addEventListener('click',()=>{if(!run)return;if(dlg){if(dq.length>1||!dlg.opts)adv('n')}else talk()});
+addEventListener('hashchange',()=>{if(location.hash==='#town'&&!run&&pl&&ov.hidden){run=true;last=performance.now();requestAnimationFrame(step)}});
+
+// ---- 3D renderer (three.js). If the library didn't load, the 2D renderer above is used instead.
+if(window.THREE){try{G3=(()=>{
+  const TH=THREE,gl=$('tGl');cv.style.display='none';
+  const R=new TH.WebGLRenderer({canvas:gl,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=TH.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const S=new TH.Scene();S.background=new TH.Color('#bfe0f2');S.fog=new TH.Fog('#bfe0f2',26,52);
+  const cam3=new TH.PerspectiveCamera(42,1,.1,120);
+  S.add(new TH.HemisphereLight('#ffffff','#6f965f',.55));
+  const sun=new TH.DirectionalLight('#fff6e5',.7);sun.position.set(9,16,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-17,right:17,top:13,bottom:-13,near:1,far:50});sun.shadow.bias=-.0008;S.add(sun);
+  const M={};const mat=c=>M[c]||(M[c]=new TH.MeshLambertMaterial({color:c}));
+  const wx=x=>x-COLS/2,wz=y=>y-ROWS/2;
+  function box(w,h,d,c,x,y,z,par){const m=new TH.Mesh(new TH.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(par||S).add(m);return m}
+  function cyl(rt,rb,h,c,x,y,z,par,seg){const m=new TH.Mesh(new TH.CylinderGeometry(rt,rb,h,seg||14),mat(c));m.position.set(x,y,z);m.castShadow=true;(par||S).add(m);return m}
+  function tex(text,bg,fg,fs){const c=document.createElement('canvas'),g=c.getContext('2d');g.font=`600 ${fs||44}px Inter, system-ui, sans-serif`;const w=Math.ceil(g.measureText(text).width)+48;c.width=w;c.height=80;g.font=`600 ${fs||44}px Inter, system-ui, sans-serif`;g.fillStyle=bg;g.beginPath();g.moveTo(40,0);g.arcTo(w,0,w,80,40);g.arcTo(w,80,0,80,40);g.arcTo(0,80,0,0,40);g.arcTo(0,0,w,0,40);g.fill();g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,42);const t=new TH.CanvasTexture(c);t.anisotropy=4;return {t,a:w/80}}
+  function label(text,bg,fg,h,x,y,z){const {t,a}=tex(text,bg,fg);const sp=new TH.Sprite(new TH.SpriteMaterial({map:t,depthTest:false}));sp.scale.set(h*a,h,1);sp.position.set(x,y,z);sp.renderOrder=10;S.add(sp);return sp}
+  // ground, roads, park
+  const g0=new TH.Mesh(new TH.PlaneGeometry(90,90),mat('#95c67a'));g0.rotation.x=-Math.PI/2;g0.position.y=-.02;g0.receiveShadow=true;S.add(g0);
+  const g1=new TH.Mesh(new TH.PlaneGeometry(COLS,ROWS),mat('#a9d68f'));g1.rotation.x=-Math.PI/2;g1.receiveShadow=true;S.add(g1);
+  const road=(w,d,x,z)=>{const m=box(w,.04,d,'#4b4d50',x,.02,z);m.castShadow=false};
+  road(COLS,2,0,wz(7));road(2,ROWS,wx(8),0);road(2,ROWS,wx(16),0);
+  for(let i=0;i<COLS;i++)box(.5,.01,.07,'#efe6bf',wx(i+.45),.05,wz(7)).castShadow=false;
+  for(let j=0;j<ROWS;j++){box(.07,.01,.5,'#efe6bf',wx(8),.05,wz(j+.45)).castShadow=false;box(.07,.01,.5,'#efe6bf',wx(16),.05,wz(j+.45)).castShadow=false}
+  box(5,.06,4.6,'#93c96f',wx(12),.03,wz(11.7)).castShadow=false;
+  label('Park','#ffffff','#2f5a1f',.42,wx(12),.6,wz(9.7));
+  // buildings
+  const HT=[1.9,2.1,3,2.3,2.7];
+  B.forEach((b,i)=>{const h=HT[i],cx=wx(b.x+b.w/2),cz=wz(b.y+b.h/2);box(b.w,h,b.h,b.c,cx,h/2,cz);
+    if(i===0||i===3){const r=new TH.Mesh(new TH.ConeGeometry(.71,1,4),mat(b.r));r.rotation.y=Math.PI/4;r.scale.set(b.w*1.08,1.1,b.h*1.08);r.position.set(cx,h+.55,cz);r.castShadow=true;S.add(r)}
+    else{box(b.w+.12,.22,b.h+.12,b.r,cx,h+.11,cz)}
+    const front=b.door[1]===b.y?-1:1,fz=front>0?wz(b.y+b.h):wz(b.y),off=front*.04;
+    box(.7,1,.08,'#3b2a1a',wx(b.door[0]),.5,fz+off);
+    [-.32,.32].forEach(f=>box(b.w*.18,.5,.06,'#cfe8f7',cx+f*b.w,h*.62,fz+off));
+    if(i===4)cyl(.28,.32,1.6,'#666',cx+1.6,h+.8,cz-1);
+    if(i===2){cyl(.03,.03,1.4,'#888',cx+2,h+.7,cz);box(.5,.3,.02,'#1f5fd0',cx+2.25,h+1.2,cz)}
+    label(b.n,'#ffffff','#111111',.42,cx,h+(i===0||i===3?1.55:.7),cz)});
+  // trees
+  TREES.forEach(([x,y])=>{cyl(.09,.12,.6,'#6b4f2f',wx(x),.3,wz(y));const c=new TH.Mesh(new TH.IcosahedronGeometry(.48,0),new TH.MeshPhongMaterial({color:'#3f8a3c',flatShading:true,shininess:0}));c.position.set(wx(x),.95,wz(y));c.castShadow=true;S.add(c)});
+  // truck
+  const tk=new TH.Group();tk.position.set(wx(TRUCK.x),0,wz(TRUCK.y+TRUCK.h/2));S.add(tk);
+  box(1.6,.9,1.15,'#1f7a4d',.8,.7,0,tk);box(.7,.75,1.1,'#2a2a2a',1.95,.62,0,tk);box(.04,.3,.8,'#9fc3e0',2.31,.8,0,tk);
+  [[.35,.58],[.35,-.58],[1.95,.58],[1.95,-.58]].forEach(([x,z])=>{const w=cyl(.22,.22,.14,'#111',x,.22,z,tk);w.rotation.x=Math.PI/2});
+  // sign
+  cyl(.04,.04,1.2,'#6b4f2f',wx(SPOTS.sign.x),.6,wz(SPOTS.sign.y));
+  label(`Glass plant: ${GLASS_MI} mi`,'#ffffff','#111111',.34,wx(SPOTS.sign.x)-.4,1.35,wz(SPOTS.sign.y));
+  // bin + bench (appear later)
+  const bin=new TH.Group();bin.position.set(wx(13.4),0,wz(5.55));S.add(bin);box(.55,.75,.5,'#1f5fd0',0,.375,0,bin);box(.6,.08,.55,'#163f8f',0,.78,0,bin);
+  const bench=new TH.Group();bench.position.set(wx(12),0,wz(11.4));S.add(bench);box(1.8,.08,.45,'#1f5fd0',0,.45,0,bench);box(1.8,.35,.06,'#1f5fd0',0,.75,-.22,bench);[-.75,.75].forEach(x=>box(.08,.45,.4,'#163f8f',x,.22,0,bench));
+  const bsign=label('Made from your bottles','#1f5fd0','#ffffff',.3,wx(12),1.35,wz(11.4));
+  // people
+  function person(o){const g=new TH.Group();S.add(g);
+    const hip=x=>{const p=new TH.Group();p.position.set(x,.36,0);g.add(p);box(.14,.36,.15,'#2a2a2a',0,-.18,0,p);return p};
+    const legs=[hip(-.09),hip(.09)];box(.44,.42,.28,o.shirt,0,.57,0,g);if(o.vest)box(.45,.11,.29,'#a3e635',0,.6,0,g);
+    const sh=x=>{const p=new TH.Group();p.position.set(x,.76,0);g.add(p);box(.12,.38,.13,o.shirt,0,-.17,0,p);box(.1,.08,.11,o.skin,0,-.38,0,p);return p};
+    const arms=[sh(-.29),sh(.29)];box(.38,.36,.36,o.skin,0,.97,0,g);box(.4,.12,.38,o.hair,0,1.17,-.01,g);box(.4,.26,.08,o.hair,0,1.04,-.17,g);
+    [-.09,.09].forEach(x=>box(.05,.06,.02,'#111',x,.99,.185,g));
+    if(o.hat){box(.44,.1,.42,o.hat,0,1.26,0,g);box(.34,.03,.2,o.hat,0,1.21,.27,g)}
+    return {g,legs,arms}}
+  const ME=person({shirt:'#111',hair:'#2b1a0e',skin:'#c58c5c',vest:1});
+  const NP={},MK={};
+  const mm=(t,bg,fg)=>{const {t:tx,a}=tex(t,bg,fg,52);return {m:new TH.SpriteMaterial({map:tx,depthTest:false}),a}};
+  const MARK=[mm(' ! ','#f59e0b','#ffffff'),mm(' … ','#ffffff','#111111'),mm(' ✓ ','#1f7a4d','#ffffff')];
+  for(const[k,o]of Object.entries(NPC)){const p=person(o);p.g.position.set(wx(o.x),0,wz(o.y));NP[k]=p;const sp=new TH.Sprite(MARK[0].m);sp.scale.set(.42*MARK[0].a,.42,1);sp.renderOrder=11;S.add(sp);MK[k]=sp;
+    label(o.n,'rgba(0,0,0,.72)','#ffffff',.26,wx(o.x),1.95,wz(o.y));}
+  const PR=mm('E · Talk','#000000','#ffffff');const prompt=new TH.Sprite(PR.m);prompt.scale.set(.36*PR.a,.36,1);prompt.renderOrder=12;S.add(prompt);
+  // items
+  let IM=[];
+  function itemMesh(it){const g=new TH.Group();S.add(g);g.position.set(wx(it.x),0,wz(it.y));
+    if(it.k==='can'){cyl(.11,.11,.32,'#c3c7cc',0,0,0,g);cyl(.115,.115,.12,'#d23b2e',0,0,0,g)}
+    else if(it.k==='bag'){const s=new TH.Mesh(new TH.SphereGeometry(.24,12,10),mat('#1b1b1b'));s.scale.y=.85;s.castShadow=true;g.add(s);const c=new TH.Mesh(new TH.ConeGeometry(.08,.14,8),mat('#1b1b1b'));c.position.y=.24;g.add(c)}
+    else{cyl(.1,.1,.34,'#bfe2f5',0,0,0,g);cyl(.04,.06,.1,'#bfe2f5',0,.22,0,g);cyl(.045,.045,.05,'#1f5fd0',0,.29,0,g);cyl(.105,.105,.1,'#1f5fd0',0,-.02,0,g)}
+    g.userData.it=it;return g}
+  function reset(){IM.forEach(g=>S.remove(g));IM=items.map(itemMesh)}
+  let drag=null;gl.addEventListener('pointerdown',e=>{drag=e.clientX;try{gl.setPointerCapture(e.pointerId)}catch(_){}});gl.addEventListener('pointermove',e=>{if(drag==null)return;yawT-=(e.clientX-drag)*.008;yaw=yawT;drag=e.clientX});['pointerup','pointercancel'].forEach(ev=>gl.addEventListener(ev,()=>drag=null));
+  gl.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(1.7,zoom*(1+e.deltaY*.0012)))},{passive:false});
+  function size(w,h){R.setSize(w,h,false);cam3.aspect=w/h;cam3.fov=w<600?55:42;cam3.updateProjectionMatrix()}
+  const camPos=new TH.Vector3(),look=new TH.Vector3();let first=true;
+  function render(){
+    const px=wx(pl.x),pz=wz(pl.y);
+    ME.g.position.set(px,0,pz);
+    const cur=ME.g.rotation.y;let d=hd-cur;d=Math.atan2(Math.sin(d),Math.cos(d));ME.g.rotation.y=cur+d*.25;
+    const sw=moving?Math.sin(clock*11)*.6:0;ME.legs[0].rotation.x=sw;ME.legs[1].rotation.x=-sw;ME.arms[0].rotation.x=-sw*.8;ME.arms[1].rotation.x=sw*.8;
+    ME.g.position.y=moving?Math.abs(Math.sin(clock*11))*.04:0;
+    for(const[k,p]of Object.entries(NP)){const o=NPC[k];const dd=Math.hypot(o.x-pl.x,o.y-pl.y);const want=dd<3.5?Math.atan2(pl.x-o.x,pl.y-o.y):0;let r=want-p.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));p.g.rotation.y+=r*.12;
+      p.arms[1].rotation.x=dlg&&dd<1.6?Math.sin(clock*6)*.4-.3:0;
+      const m=MARK[q[k]===0?0:q[k]===2?2:1];MK[k].material=m.m;MK[k].scale.set(.42*m.a,.42,1);MK[k].position.set(wx(o.x),2.35+Math.sin(clock*3)*.06,wz(o.y))}
+    IM.forEach(g=>{const on=items.includes(g.userData.it);g.visible=on;if(on){g.position.y=.3+Math.sin(clock*3+g.position.x)*.06;g.rotation.y+=.02}});
+    bin.visible=q.rita===2;bench.visible=bsign.visible=q.jay===2;
+    const n=near();prompt.visible=!!n&&!dlg;if(n)prompt.position.set(wx(n.x),n.type==='npc'?2.85:1.9,wz(n.y));
+    const far=(W<600?10:8)*zoom;camPos.set(px+Math.sin(yaw)*far*.95,far*1.55,pz+Math.cos(yaw)*far*.95);look.set(px,.6,pz);
+    if(first){cam3.position.copy(camPos);first=false}else cam3.position.lerp(camPos,.12);
+    cam3.lookAt(look.x,look.y,look.z);
+    R.render(S,cam3);
+  }
+  return {render,size,reset};
+})()}catch(e){G3=null;$('tCv').style.display='';}}
+if(!G3){$('tRotL').hidden=$('tRotR').hidden=true}
+return {init(){reset();intro();size();}};
+})();
+
+/* ---------- 7. Boot ---------- */
+Site.drawHero();
+Checker.init();
+Haul.init();
+Town.init();
+Site.route();
+})();
+</script>
+
+</body>
+</html>
